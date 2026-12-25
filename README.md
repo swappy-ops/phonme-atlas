@@ -2,6 +2,10 @@
 
 Interactive data portrait of `D:\phonme`, built 2026-12-25.
 
+## Where this sits
+
+This is the quantitative companion to the archive, not its front door. The canonical entry point is [PHONEDATA-paper-room](https://swappy-ops.github.io/PHONEDATA-paper-room/) (evidence wall, examination table, timeline, catalogue, Evidence orbits); the full [COGNITION v5 document](https://swappy-ops.github.io/PHONEDATA/cognition-v5/) is hosted in PHONEDATA. `swappy-ops/Obsidian` is a private vault feeding these surfaces.
+
 Open `index.html` in a browser (Brave/Chrome). No build step. Fonts load from Google Fonts; all data, drawing code and source CSVs are local.
 
 ## Layers
