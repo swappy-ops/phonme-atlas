@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tape deck · local voice transcription</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800;900&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#151817; --panel:#1d211f; --ink:#eae4d5; --mute:#8d9187;
+  --tape:#f0b429; --red:#e0523b; --line:#3a403b; --hair:#2b302c;
+  --display:'Barlow Condensed',Impact,sans-serif;
+  --body:'IBM Plex Sans',system-ui,sans-serif;
+  --mono:'Space Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+button,input{font:inherit}
+button{background:transparent;border:1px solid var(--line);color:var(--ink);font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:8px 12px;cursor:pointer}
+button:hover{border-color:var(--tape);color:var(--tape)}
+:focus-visible{outline:2px solid var(--tape);outline-offset:3px}
+::selection{background:var(--tape);color:var(--bg)}
+.bar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:16px clamp(18px,4vw,56px);border-bottom:1px solid var(--line)}
+.brand{font:900 26px/1 var(--display);letter-spacing:.06em;text-transform:uppercase}
+.brand em{font-style:normal;color:var(--tape)}
+.lamp{display:inline-flex;align-items:center;gap:8px;font:700 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.lamp i{width:9px;height:9px;border-radius:50%;background:var(--line);display:inline-block}
+.lamp.on i{background:var(--tape);box-shadow:0 0 12px var(--tape)}
+.lamp.err i{background:var(--red);box-shadow:0 0 12px var(--red)}
+.lamp.on{color:var(--ink)}
+.spacer{margin-left:auto}
+
+/* reel bay */
+.bay{display:grid;grid-template-columns:1fr minmax(280px,420px) 1fr;gap:clamp(10px,2vw,28px);align-items:center;padding:clamp(24px,4vw,48px) clamp(18px,4vw,56px);border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 50% 45%,#222724 0%,var(--bg) 72%)}
+.reelbox{position:relative;aspect-ratio:1;max-width:340px;width:100%;margin:auto}
+.reelbox canvas{display:block;width:100%;height:100%}
+.reelcap{position:absolute;bottom:-22px;left:0;right:0;text-align:center;font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.counter{text-align:center;border-left:1px solid var(--line);border-right:1px solid var(--line);padding:18px clamp(12px,2vw,28px)}
+.counter .kicker{font:700 11px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--tape)}
+.counter .big{font:900 clamp(72px,12vw,148px)/.86 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:8px 0 2px}
+.counter .of{font:700 12px var(--mono);color:var(--mute);letter-spacing:.08em}
+.progress{height:8px;background:var(--hair);margin:18px 0 14px;position:relative;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--tape);transition:width .6s ease}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--line);padding-top:14px}
+.metrics div{text-align:left}
+.metrics b{display:block;font:700 clamp(18px,2.4vw,28px)/1 var(--display);font-variant-numeric:tabular-nums}
+.metrics span{font:700 9px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+
+/* ticker */
+.ticker{border-bottom:1px solid var(--line);background:var(--panel);overflow:hidden;white-space:nowrap;padding:9px 0;font:400 12px var(--mono);color:var(--mute)}
+.ticker span{display:inline-block;padding-left:100%;animation:roll 48s linear infinite}
+.ticker b{color:var(--tape);font-weight:700}
+@keyframes roll{to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.ticker span{animation:none;padding-left:0}.reelbox canvas{animation:none}}
+
+/* main grid */
+.deck{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.75fr);gap:0;border-bottom:1px solid var(--line)}
+.col{padding:clamp(22px,3vw,40px) clamp(18px,4vw,56px);min-width:0}
+.col+.col{border-left:1px solid var(--line)}
+h2{margin:0 0 6px;font:900 clamp(32px,5vw,54px)/.92 var(--display);text-transform:uppercase;letter-spacing:.01em}
+.sub{color:var(--mute);font-size:13px;margin:0 0 22px;max-width:56ch}
+.searchrow{display:flex;gap:8px;margin-bottom:8px}
+input[type=search]{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);color:var(--ink);padding:10px 14px;font:400 14px var(--body)}
+input[type=search]:focus{outline:none;border-color:var(--tape)}
+input[type=search]::placeholder{color:var(--mute)}
+.count{font:700 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:10px}
+.results{max-height:640px;overflow:auto;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:96px 1fr auto;gap:6px 14px;padding:12px 4px;border-bottom:1px solid var(--hair);align-items:start}
+.row .d{font:700 11px var(--mono);color:var(--tape);font-variant-numeric:tabular-nums}
+.row .t{font-size:14px;white-space:pre-wrap;word-break:break-word}
+.row mark{background:var(--tape);color:var(--bg);padding:0 2px}
+.row .m{grid-column:2;font:400 10px var(--mono);color:var(--mute)}
+.row button{padding:3px 8px;font-size:10px}
+.row.playing{background:rgba(240,180,41,.08)}
+.row.playing .t{color:var(--tape)}
+
+/* side panels */
+.side+.side{margin-top:34px;padding-top:26px;border-top:1px solid var(--line)}
+.side h3{font:700 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--tape);margin:0 0 12px}
+#trace{display:block;width:100%;height:130px;background:var(--panel);border:1px solid var(--line)}
+.ports{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.port{border:1px solid var(--line);background:var(--panel);padding:12px}
+.port b{display:block;font:700 22px var(--display);letter-spacing:.04em}
+.port span{font:700 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.port.on{border-color:var(--tape)}
+.cmd{border:1px solid var(--line);background:var(--panel);padding:10px 12px;margin:8px 0;display:flex;gap:10px;align-items:flex-start}
+.cmd code{flex:1;min-width:0;font:400 11px/1.5 var(--mono);color:var(--ink);white-space:pre-wrap;word-break:break-all}
+.cmd button{flex:none;padding:4px 8px;font-size:10px}
+.sync{width:100%;margin-top:10px;border-color:var(--tape);color:var(--tape)}
+.sync:hover{background:var(--tape);color:var(--bg)}
+#sync-msg{font:400 11px var(--mono);color:var(--mute);min-height:18px;margin-top:8px}
+.offline{display:none;background:var(--red);color:var(--bg);padding:14px clamp(18px,4vw,56px);font:700 13px var(--mono)}
+.offline.show{display:block}
+footer{padding:20px clamp(18px,4vw,56px);font:400 11px var(--mono);color:var(--mute);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--tape)}
+@media(max-width:900px){.bay{grid-template-columns:1fr 1fr}.bay .reelbox:nth-of-type(3){display:none}.counter{grid-column:2}.deck{grid-template-columns:1fr}.col+.col{border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div id="offline" class="offline">Deck is offline. Start the local server: <code>python control.py</code> in this folder, then open <code>http://127.0.0.1:8899/</code>.</div>
+
+<div class="bar">
+  <div class="brand">Tape <em>deck</em></div>
+  <div class="lamp" id="live"><i></i><span>connecting</span></div>
+  <div class="lamp spacer" id="link"><i></i><span>servers 8812 / 8813</span></div>
+</div>
+
+<div class="bay">
+  <div class="reelbox"><canvas id="reel-in"></canvas><div class="reelcap">untranscribed reel</div></div>
+  <div class="counter">
+    <div class="kicker">notes decoded locally</div>
+    <div class="big" id="done">—</div>
+    <div class="of" id="of">of 10,430 voice notes</div>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="metrics">
+      <div><b id="rate">—</b><span>notes / min</span></div>
+      <div><b id="hours">—</b><span>audio hours</span></div>
+      <div><b id="eta">—</b><span>ETA</span></div>
+    </div>
+  </div>
+  <div class="reelbox"><canvas id="reel-out"></canvas><div class="reelcap">transcribed reel</div></div>
+</div>
+
+<div class="ticker"><span id="ticker">waiting for local transcripts</span></div>
+
+<div class="deck">
+  <div class="col">
+    <h2>Listen back</h2>
+    <p class="sub">Every decoded line from <code>transcripts.jsonl</code>, newest first. Search Roman Hinglish, names, places or dates. Audio streams from the original local file.</p>
+    <div class="searchrow">
+      <input id="q" type="search" placeholder="search words, names, dates" aria-label="Search transcripts">
+      <button id="clear">Clear</button>
+    </div>
+    <div class="count" id="speaker-row" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+      <button data-sp="" aria-pressed="true">All voices</button>
+      <button data-sp="Swappy" aria-pressed="false">Swappy</button>
+      <button data-sp="Nihari" aria-pressed="false">Nihari</button>
+      <button data-sp="Unattributed" aria-pressed="false">Unattributed</button>
+      <span id="sp-stats" style="margin-left:auto;align-self:center"></span>
+    </div>
+    <div class="count" id="rcount">—</div>
+    <div class="results" id="results"></div>
+  </div>
+  <div class="col">
+    <div class="side">
+      <h3>Last 30 days of decoding</h3>
+      <canvas id="trace"></canvas>
+      <div class="count" id="trace-note" style="margin-top:8px">—</div>
+    </div>
+    <div class="side">
+      <h3>Vulkan contexts</h3>
+      <div class="ports">
+        <div class="port" id="p8812"><b>8812</b><span>checking</span></div>
+        <div class="port" id="p8813"><b>8813</b><span>checking</span></div>
+      </div>
+    </div>
+    <div class="side">
+      <h3>Commands</h3>
+      <div class="cmd"><code id="c1"></code><button data-copy="c1">copy</button></div>
+      <div class="cmd"><code id="c2"></code><button data-copy="c2">copy</button></div>
+      <button class="sync" id="sync">Sync voices.js for the website</button>
+      <div id="sync-msg"></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span>All decoding on RX 6600 Vulkan · Oriserve Whisper-Hindi2Hinglish-Prime · Silero VAD · nothing leaves this PC</span>
+  <a href="dossier.html">Read the bench dossier →</a>
+</footer>
+
+<audio id="audio"></audio>
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const fmt = n => Math.round(n).toLocaleString('en-US');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('c1').textContent = "& 'D:\\phonme\\03-PROJECTS\\voice-transcripts\\bin\\whisper-server.exe' --model 'D:\\phonme\\03-PROJECTS\\voice-transcripts\\models\\ggml-hindi2hinglish-prime.bin' --vad --vad-model 'D:\\phonme\\03-PROJECTS\\voice-transcripts\\models\\ggml-silero-v5.1.2.bin' -l hi -t 4 -p 1 --host 127.0.0.1 --port 8812";
+  $('c2').textContent = "python 'D:\\phonme\\03-PROJECTS\\voice-transcripts\\transcribe_parallel.py' --ports 8812,8813 --order recent --out 'D:\\phonme\\03-PROJECTS\\voice-transcripts\\transcripts.jsonl'";
+
+  let state = null, angle = 0, lastTick = performance.now(), searchTimer = null, speakerFilter = '';
+  async function api(path){
+    const r = await fetch(path, {cache:'no-store'});
+    if(!r.ok) throw new Error(r.status);
+    return r.json();
+  }
+  function hl(s,q){
+    const e = esc(s);
+    if(!q) return e;
+    const parts = q.trim().split(/\s+/).filter(Boolean).map(p => p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+    try{ return e.replace(new RegExp('('+parts.join('|')+')','gi'),'<mark>$1</mark>'); }
+    catch(_){ return e; }
+  }
+
+  function drawReel(el, fill, speed){
+    const dpr = Math.min(devicePixelRatio||1,2), w = el.clientWidth, h = el.clientHeight;
+    if(!w) return;
+    el.width = w*dpr; el.height = h*dpr;
+    const c = el.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0);
+    c.clearRect(0,0,w,h);
+    const cx = w/2, cy = h/2, R = Math.min(w,h)*0.46;
+    c.save(); c.translate(cx,cy); c.rotate(angle*speed);
+    c.strokeStyle = '#3a403b'; c.lineWidth = 1;
+    c.beginPath(); c.arc(0,0,R,0,Math.PI*2); c.stroke();
+    // wound tape band
+    const inner = R*(0.36+0.48*fill);
+    c.beginPath(); c.arc(0,0,inner,0,Math.PI*2);
+    c.strokeStyle = 'rgba(240,180,41,.42)'; c.lineWidth = Math.max(2,(R-inner)*0.9); c.stroke();
+    // hub
+    c.beginPath(); c.arc(0,0,R*0.28,0,Math.PI*2); c.fillStyle = '#1d211f'; c.fill();
+    c.strokeStyle = '#eae4d5'; c.lineWidth = 2; c.stroke();
+    for(let i=0;i<3;i++){
+      const a = i*Math.PI*2/3;
+      c.beginPath(); c.moveTo(Math.cos(a)*R*0.12,Math.sin(a)*R*0.12);
+      c.lineTo(Math.cos(a)*R*0.26,Math.sin(a)*R*0.26);
+      c.lineWidth = 5; c.strokeStyle = '#f0b429'; c.stroke();
+    }
+    c.restore();
+    c.fillStyle = '#8d9187'; c.font = '700 11px "Space Mono",monospace';
+    c.fillText(Math.round(fill*100)+'%', 4, h-6);
+  }
+  function drawTrace(dates){
+    const el = $('trace'), dpr = Math.min(devicePixelRatio||1,2), w = el.clientWidth, h = el.clientHeight;
+    if(!w) return;
+    el.width = w*dpr; el.height = h*dpr;
+    const c = el.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0);
+    c.clearRect(0,0,w,h);
+    if(!dates.length) return;
+    const max = Math.max(...dates.map(d=>d[1]),1), pad = 14;
+    const step = (w-pad*2)/(dates.length-1||1);
+    c.strokeStyle = 'rgba(234,228,213,.15)'; c.beginPath();
+    c.moveTo(pad,h-pad); c.lineTo(w-pad,h-pad); c.stroke();
+    c.beginPath(); c.strokeStyle = '#f0b429'; c.lineWidth = 2;
+    dates.forEach((d,i)=>{
+      const x = pad+i*step, y = h-pad-(d[1]/max)*(h-pad*2);
+      i?c.lineTo(x,y):c.moveTo(x,y);
+    });
+    c.stroke();
+    c.fillStyle = '#8d9187'; c.font = '10px "Space Mono",monospace';
+    c.fillText(dates[0][0]+' → '+dates[dates.length-1][0], pad, 16);
+    $('trace-note').textContent = 'peak '+Math.max(...dates.map(d=>d[1]))+' notes on '+dates.reduce((a,b)=>b[1]>a[1]?b:a)[0];
+  }
+  function frame(now){
+    const dt = Math.min((now-lastTick)/1000,.1); lastTick = now;
+    if(!REDUCED && state) angle += dt*(0.35+Math.min(state.rate,40)*0.05);
+    if(state){
+      drawReel($('reel-in'), 1-state.pct/100, -1);
+      drawReel($('reel-out'), state.pct/100, 1);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  function paintState(s){
+    state = s;
+    $('live').className = 'lamp on'; $('live').querySelector('span').textContent = 'live';
+    $('offline').classList.remove('show');
+    $('done').textContent = fmt(s.done);
+    $('of').textContent = 'of '+fmt(s.total)+' voice notes · '+s.pct+'%';
+    $('bar').style.width = s.pct+'%';
+    $('rate').textContent = s.rate ? s.rate.toFixed(1) : '—';
+    $('hours').textContent = s.audioHours.toFixed(1);
+    $('eta').textContent = s.etaMinutes != null ? (s.etaMinutes>=60 ? (s.etaMinutes/60).toFixed(1)+' h' : s.etaMinutes+' min') : '—';
+    const ok = s.ports['8812'] && s.ports['8813'];
+    $('link').className = 'lamp '+(ok?'on':'err');
+    $('link').querySelector('span').textContent = ok ? 'both Vulkan servers listening' : 'server '+(s.ports['8812']?'8813':'8812')+' down';
+    for(const p of ['8812','8813']){
+      const el = $('p'+p), on = s.ports[p];
+      el.className = 'port'+(on?' on':'');
+      el.querySelector('span').textContent = on ? 'listening' : 'offline';
+    }
+    $('ticker').innerHTML = s.latest.map(r=>'<b>'+esc(r.date)+'</b> '+esc((r.text||'[no speech]').slice(0,160))).join(' &nbsp; /// &nbsp; ');
+    $('sp-stats').textContent = Object.entries(s.speakerCounts||{}).map(([k,v])=>k+': '+v).join(' · ');
+    drawTrace(s.dates);
+  }
+  function paintResults(rows,q){
+    $('rcount').textContent = fmt(rows.length)+' notes'+(q?' matching "'+q+'"':' · newest first')+' · showing up to 60';
+    $('results').innerHTML = rows.filter(r=>!speakerFilter || (r.speaker||'Unattributed')===speakerFilter).map(r=>`<div class="row" data-name="${esc(r.name)}"><div class="d">${esc(r.date)}<br>${Math.round(r.seconds||0)}s</div><div class="t">${hl(r.text||'[no speech]',q)}</div><button class="play" data-name="${esc(r.name)}">play</button><div class="m">${esc(r.speaker||'Unattributed')} · ${esc(r.name)}</div></div>`).join('') || '<div class="count">no matching transcripts yet</div>';
+    $('results').querySelectorAll('button.play').forEach(b=>b.addEventListener('click',()=>{
+      const a = $('audio');
+      a.src = '/audio/'+encodeURIComponent(b.dataset.name);
+      a.play().catch(()=>{});
+      $('results').querySelectorAll('.row').forEach(x=>x.classList.toggle('playing',x.dataset.name===b.dataset.name));
+    }));
+  }
+  async function refresh(){
+    if(location.hostname!=='127.0.0.1'&&location.hostname!=='localhost'){
+      $('live').className='lamp on'; $('live').querySelector('span').textContent='static preview';
+      $('offline').classList.add('show'); return;
+    }
+    try{
+      const s = await api('/api/state');
+      paintState(s);
+      await search();
+    }catch(e){
+      $('live').className = 'lamp err'; $('live').querySelector('span').textContent = 'offline';
+      $('offline').classList.add('show');
+    }
+  }
+  async function search(){
+    if(location.hostname!=='127.0.0.1'&&location.hostname!=='localhost')return;
+    const q = $('q').value.trim();
+    try{ const r = await api('/api/search?q='+encodeURIComponent(q)+'&limit=60'); paintResults(r.rows,q); }
+    catch(_){}
+  }
+  document.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{
+    speakerFilter=b.dataset.sp;
+    document.querySelectorAll('[data-sp]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    search();
+  }));
+  $('q').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(search,180);});
+  $('clear').addEventListener('click',()=>{$('q').value='';search();});
+  $('sync').addEventListener('click',async()=>{
+    $('sync-msg').textContent = 'running build-voices.py…';
+    try{ const r = await api('/api/sync'); $('sync-msg').textContent = r.out || (r.ok?'synced':'failed'); }
+    catch(e){ $('sync-msg').textContent = 'sync failed: '+e; }
+  });
+  document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+    try{ await navigator.clipboard.writeText($(b.dataset.copy).textContent); b.textContent='copied'; setTimeout(()=>b.textContent='copy',1200); }
+    catch(_){ b.textContent='select text'; }
+  }));
+  refresh();
+  setInterval(refresh,3000);
+})();
+</script>
+<nav style="position:fixed;z-index:99;right:12px;bottom:12px;display:flex;gap:12px;padding:7px 12px;background:#151817;border:1px solid #eae4d5;font:700 10px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 2px 12px rgba(0,0,0,.25)"><a href="../index.html">Kept</a><a href="../atlas.html">Atlas</a><a href="../voice-transcripts/control.html" style="color:#f0b429;border-bottom-color:#f0b429">Tape deck</a><a href="../voice-transcripts/dossier.html">Bench report</a></nav>
+</body>
+</html>

@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kept · a life in 38,469 artifacts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#07090F;
+  --panel:#0D1220;
+  --raised:#141B2E;
+  --bone:#E8E4D8;
+  --slate:#7C86A3;
+  --hair:rgba(232,228,216,.14);
+  --file:#5B8CFF;
+  --image:#FFB454;
+  --video:#E8734A;
+  --voice:#C77DFF;
+  --sticker:#4FD1C5;
+  --doc:#D8D3C4;
+  --journal:#FF6B9A;
+  --msg:#3DDC97;
+  --sans:'Instrument Sans',system-ui,-apple-system,sans-serif;
+  --serif:'Instrument Serif',Georgia,serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--void);scroll-behavior:smooth}
+body{margin:0;background:var(--void);color:var(--bone);font-family:var(--sans);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+button{font-family:var(--mono);color:var(--slate);background:transparent;border:1px solid var(--hair);border-radius:2px;padding:5px 9px;font-size:11px;cursor:pointer;letter-spacing:.02em;transition:color .18s,border-color .18s,background .18s}
+button:hover,button:focus-visible{color:var(--bone);border-color:rgba(232,228,216,.45);outline:none}
+button[aria-pressed="true"]{color:var(--void);background:var(--bone);border-color:var(--bone)}
+:focus-visible{outline:2px solid var(--file);outline-offset:3px}
+.mono{font-family:var(--mono);font-size:11px;color:var(--slate);letter-spacing:.04em}
+.serif{font-family:var(--serif);font-weight:400}
+
+/* ---------- hero ---------- */
+.hero{min-height:88vh;display:flex;flex-direction:column;justify-content:space-between;padding:36px clamp(20px,5vw,76px) 44px;border-bottom:1px solid var(--hair);position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;right:-14vw;top:-22vw;width:60vw;height:60vw;border:1px solid rgba(232,228,216,.045);border-radius:50%;pointer-events:none}
+.hero-top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.hero-title{font-family:var(--serif);font-weight:400;font-size:clamp(3rem,8.6vw,8.2rem);line-height:.96;letter-spacing:-.025em;margin:clamp(40px,9vh,110px) 0 0;max-width:15ch}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.75fr);gap:40px;align-items:end;margin-top:clamp(36px,7vh,80px)}
+.hero-copy{max-width:52ch;color:var(--slate);font-size:clamp(15px,1.3vw,17px)}
+.hero-copy strong{color:var(--bone);font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;border-left:1px solid var(--hair);padding-left:clamp(20px,3vw,40px)}
+.stat .num{font-family:var(--serif);font-size:clamp(2rem,3.4vw,3.3rem);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;display:block}
+.stat .lbl{font-family:var(--mono);font-size:10px;color:var(--slate);letter-spacing:.06em;margin-top:6px;display:block}
+.scroll-hint{margin-top:36px;display:flex;align-items:center;gap:12px}
+.scroll-hint .line{height:1px;width:56px;background:var(--slate);opacity:.5}
+
+/* ---------- sections ---------- */
+section{padding:clamp(56px,9vh,110px) 0;border-bottom:1px solid var(--hair)}
+.head{padding:0 clamp(20px,5vw,76px);display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:30px}
+.head h2{font-family:var(--serif);font-weight:400;font-size:clamp(2.2rem,5vw,4.4rem);line-height:1;letter-spacing:-.02em;margin:0}
+.head .desc{max-width:48ch;color:var(--slate);font-size:14px;margin:10px 0 0}
+.readout{font-family:var(--mono);font-size:11px;color:var(--bone);font-variant-numeric:tabular-nums;letter-spacing:.03em;text-align:right;white-space:nowrap}
+.readout span{color:var(--slate)}
+.controls{display:flex;gap:6px;flex-wrap:wrap;padding:0 clamp(20px,5vw,76px);margin-bottom:16px}
+
+/* ---------- field ---------- */
+.field-wrap{position:relative;width:100%;height:clamp(460px,72vh,760px);cursor:crosshair}
+.field-wrap canvas,.seismo-wrap canvas,.clock-wrap canvas,.graph-wrap canvas,.ribbon-wrap canvas,.writing-wrap canvas,.voices-wrap canvas,.lexicon-wrap canvas{display:block;width:100%;height:100%}
+.tooltip{position:absolute;pointer-events:none;background:rgba(13,18,32,.96);border:1px solid rgba(232,228,216,.28);padding:12px 14px;min-width:190px;max-width:270px;opacity:0;transform:translate(0,4px);transition:opacity .12s,transform .12s;z-index:5;backdrop-filter:blur(6px)}
+.tooltip.on{opacity:1;transform:translate(0,0)}
+.tooltip .tt-date{font-family:var(--mono);font-size:11px;color:var(--bone);margin-bottom:7px}
+.tooltip .tt-row{display:flex;justify-content:space-between;gap:16px;font-family:var(--mono);font-size:10px;color:var(--slate);line-height:1.7}
+.tooltip .tt-row b{color:var(--bone);font-weight:500}
+.tooltip .tt-note{margin-top:8px;padding-top:8px;border-top:1px solid var(--hair);font-family:var(--serif);font-size:15px;line-height:1.25;color:var(--bone)}
+.tooltip .tt-src{font-family:var(--mono);font-size:9px;color:var(--slate);margin-top:4px}
+.legend{display:flex;gap:14px 22px;flex-wrap:wrap;padding:20px clamp(20px,5vw,76px) 0}
+.legend-item{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;color:var(--slate);letter-spacing:.04em}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}
+
+/* ---------- seismograph ---------- */
+.seismo-wrap{height:clamp(360px,48vh,500px);position:relative;cursor:crosshair}
+
+/* ---------- clock ---------- */
+.clock-layout{display:grid;grid-template-columns:minmax(320px,1fr) minmax(240px,.75fr);gap:clamp(24px,5vw,72px);padding:0 clamp(20px,5vw,76px);align-items:center}
+.clock-wrap{height:clamp(360px,50vh,540px)}
+.clock-panel{border-left:1px solid var(--hair);padding-left:clamp(20px,3vw,40px)}
+.clock-big{font-family:var(--serif);font-size:clamp(2.4rem,4.5vw,4rem);line-height:1;margin:8px 0}
+.clock-facts{list-style:none;padding:0;margin:24px 0 0}
+.clock-facts li{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--hair);padding:9px 0;font-family:var(--mono);font-size:11px;color:var(--slate)}
+.clock-facts li b{color:var(--bone);font-weight:500}
+
+/* ---------- constellation ---------- */
+.graph-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,.45fr);gap:clamp(20px,4vw,56px);padding:0 clamp(20px,5vw,76px);align-items:stretch}
+.graph-wrap{height:clamp(420px,58vh,640px);cursor:grab;position:relative}
+.graph-wrap:active{cursor:grabbing}
+.graph-panel{border-left:1px solid var(--hair);padding-left:clamp(18px,3vw,36px);display:flex;flex-direction:column;justify-content:space-between}
+.graph-panel h3{font-family:var(--serif);font-size:clamp(1.8rem,3vw,2.8rem);font-weight:400;margin:8px 0 4px;line-height:1.05}
+.graph-kv{margin:18px 0 0}
+.graph-kv div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--hair);padding:8px 0;font-family:var(--mono);font-size:11px;color:var(--slate)}
+.graph-kv div b{color:var(--bone);font-weight:500}
+.graph-key{font-family:var(--mono);font-size:10px;color:var(--slate);line-height:1.8}
+
+/* ---------- ribbon + beats ---------- */
+.ribbon-wrap{height:clamp(340px,44vh,460px);position:relative;cursor:crosshair}
+.beats{padding:24px clamp(20px,5vw,76px) 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 48px}
+.beat{display:grid;grid-template-columns:88px 1fr;gap:14px;padding:11px 6px;border-top:1px solid var(--hair);align-items:baseline;cursor:default;transition:background .15s}
+.beat:hover,.beat.active{background:rgba(232,228,216,.045)}
+.beat .bd{font-family:var(--mono);font-size:10px;color:var(--slate);font-variant-numeric:tabular-nums}
+.beat .bl{font-family:var(--serif);font-size:17px;line-height:1.25;color:var(--bone)}
+.beat .bs{grid-column:2;font-family:var(--mono);font-size:9px;color:var(--slate);opacity:.8}
+
+/* ---------- writing ---------- */
+.writing-wrap{height:170px;position:relative;cursor:crosshair}
+.writing-list{padding:28px clamp(20px,5vw,76px) 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:0 44px}
+.wrow{display:grid;grid-template-columns:88px 1fr;gap:12px;border-top:1px solid var(--hair);padding:10px 4px;cursor:default;transition:background .15s}
+.wrow:hover,.wrow.active{background:rgba(232,228,216,.045)}
+.wrow .wd{font-family:var(--mono);font-size:10px;color:var(--slate);font-variant-numeric:tabular-nums}
+.wrow .wt{font-family:var(--serif);font-size:17px;line-height:1.2;color:var(--bone)}
+.wrow .wg{grid-column:2;font-family:var(--mono);font-size:9px;color:var(--journal);opacity:.85;margin-top:3px}
+
+/* ---------- voices ---------- */
+.voices-wrap{height:170px;position:relative;cursor:crosshair}
+.voice-search{font-family:var(--mono);font-size:12px;color:var(--bone);background:var(--panel);border:1px solid var(--hair);border-radius:2px;padding:8px 12px;min-width:min(420px,100%);letter-spacing:.02em}
+.voice-search::placeholder{color:var(--slate)}
+.voice-search:focus{outline:none;border-color:var(--voice)}
+.voice-summary{font-family:var(--mono);font-size:10px;color:var(--slate);padding:0 clamp(20px,5vw,76px);margin-bottom:10px}
+.voice-results{padding:10px clamp(20px,5vw,76px) 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,450px),1fr));gap:0 40px;max-height:540px;overflow:auto}
+.vrow{border-top:1px solid var(--hair);padding:12px 4px;display:grid;grid-template-columns:92px 1fr;gap:6px 14px;align-items:start}
+.vrow:hover{background:rgba(199,125,255,.045)}
+.vrow .vmeta{font-family:var(--mono);font-size:10px;color:var(--slate);line-height:1.7;font-variant-numeric:tabular-nums}
+.vrow .vmeta b{color:var(--voice);font-weight:500;display:block}
+.vrow .vtext{font-size:14px;line-height:1.55;color:var(--bone);white-space:pre-wrap;word-break:break-word}
+.vrow mark{background:rgba(199,125,255,.28);color:var(--bone);padding:0 2px}
+.vrow .vfile{grid-column:2;font-family:var(--mono);font-size:9px;color:var(--slate);opacity:.7;display:flex;gap:10px;align-items:center}
+.vrow .vplay{font-family:var(--mono);font-size:9px;color:var(--voice);background:transparent;border:1px solid rgba(199,125,255,.35);border-radius:2px;padding:2px 6px;cursor:pointer}
+.vrow .vplay:hover{background:rgba(199,125,255,.12);color:var(--bone)}
+.vrow.active{background:rgba(199,125,255,.08)}
+
+/* ---------- lexicon ---------- */
+.lexicon-wrap{height:clamp(560px,76vh,820px);position:relative;cursor:crosshair}
+.lexicon-wrap canvas{display:block;width:100%;height:100%}
+.lexicon-tip{position:absolute;pointer-events:none;background:rgba(13,18,32,.96);border:1px solid rgba(199,125,255,.45);padding:12px 14px;max-width:280px;opacity:0;transform:translate(0,4px);transition:opacity .12s,transform .12s;z-index:5;backdrop-filter:blur(6px)}
+.lexicon-tip.on{opacity:1;transform:translate(0,0)}
+.lexicon-tip .lw{font-family:var(--serif);font-size:23px;line-height:1.05;color:var(--bone);word-break:break-word}
+.lexicon-tip .lm{font-family:var(--mono);font-size:10px;color:var(--voice);margin:6px 0}
+.lexicon-tip .lq{font-family:var(--serif);font-size:14px;line-height:1.3;color:var(--slate);border-top:1px solid var(--hair);padding-top:7px;margin-top:7px}
+.lexicon-strip{padding:12px clamp(20px,5vw,76px) 0;display:flex;gap:6px;flex-wrap:wrap}
+.lexicon-strip button{font-size:10px;letter-spacing:0;text-transform:none}
+
+/* ---------- gaps ---------- */
+.gaps{padding:0 clamp(20px,5vw,76px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 44px}
+.gap{border-top:1px dashed rgba(232,228,216,.34);padding:18px 0 8px}
+.gap dt{font-family:var(--serif);font-size:22px;line-height:1.2;margin:0 0 8px}
+.gap dd{margin:0;color:var(--slate);font-size:13px;line-height:1.6}
+
+/* ---------- footer ---------- */
+footer{padding:56px clamp(20px,5vw,76px) 80px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+footer .serif{font-size:clamp(1.6rem,3vw,2.6rem);line-height:1.1;max-width:20ch}
+footer p{color:var(--slate);font-size:13px;max-width:56ch}
+footer code{font-family:var(--mono);font-size:11px;color:var(--bone);background:var(--panel);padding:2px 6px;border:1px solid var(--hair)}
+
+@media(max-width:900px){
+  .hero-grid,.clock-layout,.graph-layout,footer{grid-template-columns:1fr}
+  .stats,.clock-panel,.graph-panel{border-left:0;border-top:1px solid var(--hair);padding-left:0;padding-top:20px}
+  .head .readout{text-align:left}
+  .field-wrap{height:520px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-top mono">
+    <span id="meta-line">D:\PHONME · ENTIRE PHONE DUMP</span>
+    <span>2019-07-21 → 2026-12-25</span>
+  </div>
+  <h1 class="hero-title" id="hero-title">I kept 38,469 things. Here is where they fall.</h1>
+  <div class="hero-grid">
+    <div class="hero-copy">
+      Every file, photograph, voice note, journal entry and chat message recovered from the phone, plotted on one axis against the days that produced them. <strong>No smoothing, no invented events.</strong> Where the record has holes, the holes are visible.
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="scroll-hint mono"><span class="line"></span> scroll into the field</div>
+</header>
+
+<section id="s-field">
+  <div class="head">
+    <div>
+      <h2>The field</h2>
+      <p class="desc">One mote per recovered artifact, plus every chat message. Horizontal position is the day; each band is one kind of thing you kept. Hover to read a day.</p>
+    </div>
+    <div class="readout" id="field-readout">—</div>
+  </div>
+  <div class="controls" id="domain-controls">
+    <button data-dom="2024" aria-pressed="true">Since 2024</button>
+    <button data-dom="full" aria-pressed="false">Whole span 2019–2026</button>
+    <button id="play" data-variant="play">Play</button>
+  </div>
+  <div class="field-wrap" id="field-wrap">
+    <canvas id="field"></canvas>
+    <div class="tooltip" id="tooltip"></div>
+  </div>
+  <div class="legend" id="legend"></div>
+</section>
+
+<section id="s-seismo">
+  <div class="head">
+    <div>
+      <h2>Seismograph</h2>
+      <p class="desc">The same days, measured per channel. Log scale, so a quiet month still reads. The crosshair follows you from the field above.</p>
+    </div>
+    <div class="readout" id="seismo-readout">—</div>
+  </div>
+  <div class="seismo-wrap" id="seismo-wrap"><canvas id="seismo"></canvas></div>
+</section>
+
+<section id="s-clock">
+  <div class="head">
+    <div>
+      <h2>The hours</h2>
+      <p class="desc">When conversations actually happened across 105,685 messages. Select one person, or all of them. Midnight is at the top.</p>
+    </div>
+    <div class="readout" id="clock-readout">—</div>
+  </div>
+  <div class="controls" id="clock-chips"></div>
+  <div class="clock-layout">
+    <div class="clock-wrap"><canvas id="clock"></canvas></div>
+    <div class="clock-panel">
+      <div class="mono" id="clock-label">ALL CONVERSATIONS</div>
+      <div class="clock-big" id="clock-peak">—</div>
+      <ul class="clock-facts" id="clock-facts"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="s-graph">
+  <div class="head">
+    <div>
+      <h2>The web</h2>
+      <p class="desc">People tied to the stretches of life they overlap. Edge weight is the number of messages sent while each project or span was live. Drag nodes; hover to inspect.</p>
+    </div>
+    <div class="readout" id="graph-readout">—</div>
+  </div>
+  <div class="graph-layout">
+    <div class="graph-wrap"><canvas id="graph"></canvas></div>
+    <div class="graph-panel">
+      <div>
+        <div class="mono" id="graph-kind">SELECT A NODE</div>
+        <h3 id="graph-title">The web of days</h3>
+        <div class="mono" id="graph-sub">9 spans · 9 people · 17 weighted ties</div>
+        <div class="graph-kv" id="graph-kv"></div>
+      </div>
+      <div class="graph-key">
+        <span class="dot" style="background:var(--msg)"></span> person &nbsp;
+        <span class="dot" style="background:var(--image)"></span> project &nbsp;
+        <span class="dot" style="background:var(--file)"></span> files<br>
+        Edge thickness = messages during that span.
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="s-ribbon">
+  <div class="head">
+    <div>
+      <h2>Spans &amp; pin drops</h2>
+      <p class="desc">The named stretches of a life, and the dated beats inside them. Hover a beat to locate it on the field and the seismograph.</p>
+    </div>
+    <div class="readout" id="ribbon-readout">—</div>
+  </div>
+  <div class="ribbon-wrap" id="ribbon-wrap"><canvas id="ribbon"></canvas></div>
+  <div class="beats" id="beats"></div>
+</section>
+
+<section id="s-writing">
+  <div class="head">
+    <div>
+      <h2>The writing</h2>
+      <p class="desc">343 dated entries, 2023–2026. Each bar is one night of writing, its height set by the length of what you wrote. Titled pieces and their tags are listed below; the rest remain untitled but counted.</p>
+    </div>
+    <div class="readout" id="writing-readout">—</div>
+  </div>
+  <div class="writing-wrap" id="writing-wrap"><canvas id="writing"></canvas></div>
+  <div class="writing-list" id="writing-list"></div>
+</section>
+
+<section id="s-voices">
+  <div class="head">
+    <div>
+      <h2>The voices</h2>
+      <p class="desc">Every transcribed voice note, on the same time axis. Search the words inside 10,430 recordings, all decoded locally on the RX 6600 with Whisper large-v3 / Hindi2Hinglish. Click play to hear the original file.</p>
+    </div>
+    <div class="readout" id="voices-readout">—</div>
+  </div>
+  <div class="controls" id="voices-controls">
+    <input id="voice-search" class="voice-search" type="search" placeholder="search words, places, names, dates (e.g. Sansad, police, Kasar, Noida)" aria-label="Search voice note transcripts">
+    <button id="voices-reset" aria-pressed="false">Clear</button>
+  </div>
+  <div class="voices-wrap" id="voices-wrap"><canvas id="voices"></canvas></div>
+  <div class="voice-summary" id="voice-summary">—</div>
+  <div class="voice-results" id="voices-results"></div>
+</section>
+
+<section id="s-lexicon">
+  <div class="head">
+    <div>
+      <h2>The lexicon</h2>
+      <p class="desc">The words that surfaced in the voice notes, arranged by frequency and first appearance. Threads tie words that were spoken in the same breath. Hover to trace a word through the days; click to filter the transcripts below.</p>
+    </div>
+    <div class="readout" id="lexicon-readout">—</div>
+  </div>
+  <div class="controls" id="lexicon-controls">
+    <button data-lex="all" aria-pressed="true">All speech</button>
+    <button data-lex="2026" aria-pressed="false">2026</button>
+    <button data-lex="60" aria-pressed="false">Last 60 days</button>
+    <button data-lex="protest" aria-pressed="false">Protest fortnight</button>
+    <button id="lex-spin" aria-pressed="false">Spin</button>
+  </div>
+  <div class="lexicon-wrap" id="lexicon-wrap"><canvas id="lexicon"></canvas><div class="lexicon-tip" id="lexicon-tip"></div></div>
+  <div class="lexicon-strip" id="lexicon-strip"></div>
+</section>
+
+<section id="s-gaps">
+  <div class="head">
+    <div>
+      <h2>Where the record breaks</h2>
+      <p class="desc">The honest part of a data portrait. These are the absences the data itself exposes.</p>
+    </div>
+  </div>
+  <dl class="gaps" id="gaps"></dl>
+</section>
+
+<footer>
+  <div>
+    <div class="serif">A life, as actually stored.</div>
+    <p>Built from <code>D:\phonme</code> manifests, nine WhatsApp exports, the merged writing archive, OCR passes and the Obsidian vault at <code>Documents\SWAPPY\SWAPPY</code>. Every date traces to a file, a message timestamp or a user-confirmed fact. Curated beats are sourced in the beat list above.</p>
+  </div>
+  <div>
+    <div class="mono" style="margin-bottom:10px">METHOD</div>
+    <p>Regenerate the payload with <code>node harvest.js</code>. The site reads <code>data.js</code> and draws everything in canvas, with no build step. Fonts load from Google Fonts; all data and drawing code are local.</p>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="voices.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

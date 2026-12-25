@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kept · the archive as an object</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#e4ded0; --paper2:#d8d1c0; --ink:#1b1a18; --mute:#6d685e;
+  --cobalt:#284bc4; --vermilion:#c8452d; --brass:#a5812f; --hair:rgba(27,26,24,.22);
+  --display:'DM Serif Display',Georgia,serif;
+  --sans:'Space Grotesk',system-ui,sans-serif;
+  --mono:'Space Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:var(--cobalt);color:var(--paper)}
+:focus-visible{outline:2px solid var(--cobalt);outline-offset:3px}
+a{color:var(--cobalt)}
+button{font:700 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;background:transparent;color:var(--ink);border:1px solid var(--hair);padding:8px 13px;cursor:pointer}
+button:hover,button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.masthead{padding:22px clamp(18px,4vw,56px);border-bottom:2px solid var(--ink);display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+.masthead .id{font:700 12px var(--mono);letter-spacing:.16em;text-transform:uppercase}
+.masthead .sub{font:400 13px var(--sans);color:var(--mute)}
+.masthead .right{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+
+/* letterpress hero */
+.cover{padding:clamp(34px,6vh,76px) clamp(18px,4vw,56px) 28px;border-bottom:1px solid var(--hair);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,.6fr);gap:clamp(20px,4vw,64px);align-items:end}
+.cover h1{font:400 clamp(3.2rem,9vw,8.4rem)/.86 var(--display);letter-spacing:-.035em;margin:0;text-wrap:balance}
+.cover h1 em{font-style:italic;color:var(--vermilion)}
+.cover p{margin:22px 0 0;max-width:56ch;color:var(--mute);font-size:15px}
+.cover p b{color:var(--ink);font-weight:500}
+.stampblock{border-left:2px solid var(--ink);padding-left:20px}
+.stampblock .n{font:400 clamp(2.6rem,5vw,4.6rem)/.92 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.stampblock .l{font:700 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:4px}
+.stampblock+.stampblock{margin-top:16px}
+
+/* main machine */
+.machine{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,400px);border-bottom:2px solid var(--ink)}
+.stage{position:relative;min-width:0;border-right:1px solid var(--hair);background:
+  linear-gradient(90deg,rgba(27,26,24,.035) 1px,transparent 1px) 0 0/48px 48px,
+  linear-gradient(rgba(27,26,24,.035) 1px,transparent 1px) 0 0/48px 48px,var(--paper)}
+.stagebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:14px clamp(14px,2.5vw,28px);border-bottom:1px solid var(--hair)}
+.stagebar .hint{margin-left:auto;font:400 10px var(--mono);color:var(--mute)}
+#canvas-wrap{height:clamp(520px,72vh,820px);position:relative;cursor:grab}
+#canvas-wrap:active{cursor:grabbing}
+#stage{display:block;width:100%;height:100%}
+.up{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);padding:9px 12px;max-width:230px;opacity:0;transition:opacity .1s;z-index:4}
+.up.on{opacity:1}
+.up b{display:block;font:700 12px var(--mono);letter-spacing:.06em}
+.up span{font:400 11px var(--mono);color:var(--paper2)}
+
+/* excavation tray */
+.tray{background:var(--paper2);padding:clamp(18px,2.5vw,28px);display:flex;flex-direction:column;gap:18px;max-height:clamp(620px,84vh,900px);overflow:auto}
+.tray .k{font:700 10px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--vermilion)}
+.tray h2{font:400 clamp(2.2rem,3.6vw,3.2rem)/.96 var(--display);margin:4px 0 2px;letter-spacing:-.02em}
+.tray .total{font:700 11px var(--mono);color:var(--mute);border-bottom:1px solid var(--hair);padding-bottom:14px}
+.chbars{display:grid;gap:5px}
+.chbar{display:grid;grid-template-columns:76px 1fr 40px;gap:8px;align-items:center;font:400 10px var(--mono)}
+.chbar .track{height:7px;background:rgba(27,26,24,.1)}
+.chbar .track i{display:block;height:100%}
+.chbar .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.traygroup h3{font:700 10px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);border-top:1px solid var(--hair);padding-top:12px;margin:0 0 8px}
+.traygroup ul{list-style:none;margin:0;padding:0}
+.traygroup li{padding:6px 0;border-bottom:1px dotted var(--hair);font-size:13px;line-height:1.4}
+.traygroup li small{display:block;font:400 10px var(--mono);color:var(--mute);margin-top:2px}
+.traygroup li em{font-style:italic;color:var(--ink)}
+.traygroup a{font:700 10px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+
+/* ruler */
+.rulerbar{padding:16px clamp(18px,4vw,56px) 30px;border-bottom:1px solid var(--hair)}
+.rulerbar .k{font:700 10px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-bottom:10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+#ruler{display:block;width:100%;height:74px;cursor:crosshair}
+.legend{display:flex;gap:10px 20px;flex-wrap:wrap;padding:18px clamp(18px,4vw,56px);border-bottom:1px solid var(--hair)}
+.legend span{font:400 10px var(--mono);display:inline-flex;align-items:center;gap:7px}
+.legend i{width:9px;height:9px;display:inline-block}
+footer{padding:28px clamp(18px,4vw,56px) 60px;display:grid;grid-template-columns:1fr 1fr;gap:28px;font-size:13px;color:var(--mute)}
+footer b{color:var(--ink)}
+footer code{font:400 11px var(--mono);background:var(--paper2);padding:2px 5px}
+@media(max-width:900px){.cover,.machine,footer{grid-template-columns:1fr}.stage{border-right:0;border-bottom:1px solid var(--hair)}.tray{max-height:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="id">Kept / atlas</div>
+  <div class="sub">a second way to hold the same 38,469 artifacts</div>
+  <div class="right"><a href="index.html"><button>← back to the field</button></a></div>
+</header>
+
+<div class="cover">
+  <div>
+    <h1>Thirty-six months,<br>stacked like <em>proof sheets</em>.</h1>
+    <p>Not a timeline. A physical archive you can turn. Every plate is one month of <b>D:\phonme</b>, its size set by what was kept and its top face woven from the eight channels of the record. Turn the totem, pull a month out of the stack, and read what actually happened inside it.</p>
+  </div>
+  <div>
+    <div class="stampblock"><div class="n" id="c-events">—</div><div class="l">dated artifacts</div></div>
+    <div class="stampblock"><div class="n" id="c-msgs">—</div><div class="l">chat messages</div></div>
+  </div>
+</div>
+
+<div class="machine">
+  <div class="stage">
+    <div class="stagebar" id="viewbar">
+      <button data-view="totem" aria-pressed="true">Totem</button>
+      <button data-view="loom" aria-pressed="false">Loom</button>
+      <button data-view="drawers" aria-pressed="false">Catalog drawers</button>
+      <button id="turn" aria-pressed="false">Turn slowly</button>
+      <span class="hint" id="stage-hint">drag to rotate · click a plate to excavate</span>
+    </div>
+    <div id="canvas-wrap"><canvas id="stage"></canvas><div class="up" id="up"></div></div>
+  </div>
+  <aside class="tray" id="tray" aria-live="polite"></aside>
+</div>
+
+<div class="rulerbar">
+  <div class="k"><span>the ruler · 2024 → 2026 · drag along the edge</span><span id="ruler-label">—</span></div>
+  <canvas id="ruler"></canvas>
+</div>
+<div class="legend" id="legend"></div>
+<footer>
+  <div><b>Source.</b> The same <code>data.js</code> and <code>voices.js</code> as <a href="index.html">Kept</a>, harvested from <code>D:\phonme</code> manifests, nine WhatsApp exports, the merged writing archive and local Whisper transcripts. No invented dates or counts.</div>
+  <div><b>How to read.</b> Plate width is the square root of that month's artifact count; the mosaic on its face is the exact proportion of each channel. Vermilion marks spikes, brass marks the month you pulled out.</div>
+</footer>
+
+<script src="data.js"></script>
+<script src="voices.js"></script>
+<script>
+(function(){
+  'use strict';
+  const L = window.LIFE;
+  if (!L) { document.body.innerHTML = '<p style="padding:40px">data.js not loaded</p>'; return; }
+  const V = window.VOICES || [];
+  const DAY0 = Date.UTC(2019,6,1), DAY = 86400000;
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const iso = d => new Date(DAY0 + d*DAY).toISOString().slice(0,10);
+  const fmt = n => Math.round(n).toLocaleString('en-US');
+  const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CH = [
+    ['FILES','#284bc4'],['IMAGES','#c98a2e'],['VIDEO','#c8452d'],['VOICE','#7c3f8a'],
+    ['STICKERS','#2b8a80'],['DOCS','#6b6860'],['WRITING','#a83254'],['MESSAGES','#4d7a4b']
+  ];
+  const K2L = [0,1,2,3,4,5,-1,7];
+  const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  document.getElementById('c-events').textContent = fmt(L.meta.events);
+  document.getElementById('c-msgs').textContent = fmt(L.meta.msgs);
+  document.getElementById('legend').innerHTML = CH.map(([label,col])=>`<span><i style="background:${col}"></i>${label}</span>`).join('');
+
+  // ---------- monthly aggregation ----------
+  const months = [];
+  function addMonth(key){
+    let m = months.find(x=>x.key===key);
+    if(!m){ m = {key, label: key==='before'?'Before 2024':MON[+key.slice(5)-1]+' '+key.slice(0,4),
+                 y:+key.slice(0,4)||2023, mo:+key.slice(5)||0, ch:new Float64Array(8), total:0,
+                 d0:9999,d1:-1, beats:[], journal:[], voices:[]}; months.push(m); }
+    return m;
+  }
+  const keyOf = d => { const dt = new Date(DAY0 + d*DAY); const y = dt.getUTCFullYear(); return y<2024?'before':y+'-'+String(dt.getUTCMonth()+1).padStart(2,'0'); };
+  L.events.forEach(e=>{
+    const lane = K2L[e[1]]; if(lane<0||lane>7) return;
+    const m = addMonth(keyOf(e[0])); m.ch[lane]++; m.total++;
+    if(e[0]<m.d0)m.d0=e[0]; if(e[0]>m.d1)m.d1=e[0];
+  });
+  L.chat.forEach(c=>{ if(c.self)return; c.pairs.forEach(([d,n])=>{
+    const m = addMonth(keyOf(d)); m.ch[7]+=n; m.total+=n;
+    if(d<m.d0)m.d0=d; if(d>m.d1)m.d1=d;
+  }); });
+  months.sort((a,b)=>a.key==='before'?-1:b.key==='before'?1:a.key.localeCompare(b.key));
+  const mLimits = months.map((m,i)=>({ m, s: i===0?Math.max(0,L.meta.minDay):m.d0, e: i===months.length-1?L.meta.maxDay:months[i+1].d0-1 }));
+  L.beats.forEach(b=>{ const slot=mLimits.find(x=>b.d>=x.s&&b.d<=x.e); if(slot) slot.m.beats.push(b); });
+  L.journal.forEach(j=>{ const slot=mLimits.find(x=>j[0]>=x.s&&j[0]<=x.e); if(slot&&(j[1]||j[2])) slot.m.journal.push(j); });
+  V.forEach(v=>{ const slot=mLimits.find(x=>v[0]>=x.s&&v[0]<=x.e); if(slot&&v[3]) slot.m.voices.push(v); });
+  const maxTotal = Math.max(...months.map(m=>m.total),1);
+  months.forEach(m=>{ m.w = 48 + Math.sqrt(m.total/maxTotal)*136; m.share = Array.from(m.ch).map(v=>v/(m.total||1)); });
+
+  // ---------- canvas helpers ----------
+  const wrap = document.getElementById('canvas-wrap'), cv = document.getElementById('stage');
+  const up = document.getElementById('up'), tray = document.getElementById('tray');
+  const ruler = document.getElementById('ruler');
+  let view = 'totem', azimuth = 0.78, tilt = 0.62, selected = months.length-1, hover = null;
+  let autoTurn = false, dragging = null, hitAreas = [];
+  function prep(el){
+    const r = el.getBoundingClientRect(), dpr = Math.min(devicePixelRatio||1,2);
+    el.width = Math.round(r.width*dpr); el.height = Math.round(r.height*dpr);
+    const c = el.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0);
+    return {c, w:r.width, h:r.height};
+  }
+  // deterministic tile order for the 8x8 top-face mosaic
+  const TILES = [];
+  for(let i=0;i<64;i++) TILES.push([(i*7+3)%8, Math.floor(i/8)]);
+  function mosaicColor(share, i){
+    let acc=0, r=(i*17+5)%97/97;
+    for(let k=0;k<8;k++){acc+=share[k]; if(r<=acc) return CH[k][1];}
+    return CH[7][1];
+  }
+
+  // ---------- view: totem ----------
+  function drawTotem(){
+    const {c,w,h} = prep(cv); c.clearRect(0,0,w,h);
+    const cx = w*0.5, baseY = h-74;
+    const n = months.length, stepY = (h-130)/n;
+    const ca = Math.cos(azimuth), sa = Math.sin(azimuth);
+    const proj = (x,y,z)=>[cx + x*ca - z*sa, baseY - y + (x*sa + z*ca)*tilt];
+    // brass spindle through the stack
+    const bot = proj(0,4,0), top = proj(0,18+(n-1)*stepY+18,0);
+    c.strokeStyle='rgba(165,129,47,.45)'; c.lineWidth=1.2;
+    c.beginPath(); c.moveTo(bot[0],bot[1]); c.lineTo(top[0],top[1]); c.stroke();
+    hitAreas = [];
+    months.forEach((m,i)=>{
+      const y = 18 + i*stepY, half = m.w/2, th = Math.max(4, stepY*0.46);
+      const corners = [[-half,-half],[half,-half],[half,half],[-half,half]].map(([x,z])=>proj(x,y,z));
+      const below = [[-half,-half],[half,-half],[half,half],[-half,half]].map(([x,z])=>proj(x,y-th,z));
+      const isSel = m===months[selected], isHov = m===hover;
+      // side faces (painter-correct back-to-front)
+      const faces = [[0,1],[1,2],[2,3],[3,0]].map(([a,b])=>({a,b,depth:(corners[a][1]+corners[b][1])/2}))
+        .sort((p,q)=>p.depth-q.depth);
+      faces.forEach(({a,b})=>{
+        c.beginPath();
+        c.moveTo(corners[a][0],corners[a][1]); c.lineTo(corners[b][0],corners[b][1]);
+        c.lineTo(below[b][0],below[b][1]); c.lineTo(below[a][0],below[a][1]); c.closePath();
+        c.fillStyle = isSel ? 'rgba(165,129,47,.85)' : (isHov ? 'rgba(40,75,196,.7)' : 'rgba(27,26,24,.58)');
+        c.fill();
+      });
+      // top face polygon
+      c.beginPath(); corners.forEach((p,k)=>k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); c.closePath();
+      c.fillStyle = '#e9e3d5'; c.fill();
+      // mosaic on top face
+      c.save(); c.clip();
+      for(let t=0;t<64;t++){
+        const [u,v]=TILES[t], s=half/4;
+        const q = [[-half+u*s, -half+v*s],[-half+(u+1)*s, -half+v*s],[-half+(u+1)*s,-half+(v+1)*s],[-half+u*s,-half+(v+1)*s]]
+          .map(([x,z])=>proj(x,y,z));
+        c.beginPath(); q.forEach((p,k)=>k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); c.closePath();
+        c.fillStyle = mosaicColor(m.share,t); c.globalAlpha = .86; c.fill();
+      }
+      c.restore();
+      c.globalAlpha = 1;
+      c.strokeStyle = isSel ? '#a5812f' : 'rgba(27,26,24,.6)'; c.lineWidth = isSel?2.4:0.8;
+      c.beginPath(); corners.forEach((p,k)=>k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); c.closePath(); c.stroke();
+      const cen = proj(0,y,0);
+      hitAreas.push({m, poly:corners, cx:cen[0], cy:cen[1]});
+      // month stamp on selected/hovered
+      if(isSel||isHov){
+        const tx = clamp(cen[0]+half*Math.abs(ca)+14, 12, w-190), ty = clamp(cen[1]-6, 16, h-24);
+        c.fillStyle = isSel?'#a5812f':'#1b1a18'; c.fillRect(tx,ty-13,158,22);
+        c.fillStyle = '#e4ded0'; c.font = '700 10px "Space Mono",monospace';
+        c.fillText(m.label+'  '+fmt(m.total), tx+7, ty+2);
+      }
+    });
+    c.fillStyle = '#6d685e'; c.font = '10px "Space Mono",monospace';
+    c.fillText('oldest at the base · newest at the crown', 14, h-12);
+  }
+
+  // ---------- view: loom ----------
+  function drawLoom(){
+    const {c,w,h} = prep(cv); c.clearRect(0,0,w,h);
+    const cx=w/2, cy=h/2, R=Math.min(w,h)*0.43;
+    hitAreas = [];
+    const years=[2024,2025,2026];
+    years.forEach((yr,ri)=>{
+      const r0 = R*(0.22+ri*0.25), r1 = R*(0.22+(ri+1)*0.25)-6;
+      const ys = months.filter(m=>m.y===yr);
+      ys.forEach((m,mi)=>{
+        const a0 = -Math.PI/2 + mi/12*Math.PI*2 + azimuth*0.15, a1 = a0 + Math.PI*2/12 - 0.012;
+        const isSel=m===months[selected], isHov=m===hover;
+        c.beginPath(); c.arc(cx,cy,r1,a0,a1); c.arc(cx,cy,r0,a1,a0,true); c.closePath();
+        c.fillStyle = isSel?'#a5812f':isHov?'#284bc4':'rgba(27,26,24,.08)'; c.fill();
+        // channel arc segments
+        let acc=a0;
+        m.share.forEach((sh,k)=>{
+          if(sh<=0) return;
+          const aa=acc, bb=acc+sh*(a1-a0);
+          c.beginPath(); c.arc(cx,cy,r1-3,aa,bb); c.arc(cx,cy,r0+3,bb,aa,true); c.closePath();
+          c.fillStyle = CH[k][1]; c.globalAlpha = (isSel||isHov) ? .95 : .7; c.fill(); acc=bb;
+        });
+        c.globalAlpha=1;
+        if(isSel||isHov){ c.strokeStyle='#1b1a18'; c.lineWidth=2; c.stroke(); }
+        const mid=(a0+a1)/2, midr=(r0+r1)/2;
+        c.fillStyle=isSel||isHov?'#e4ded0':'#1b1a18'; c.font='700 9px "Space Mono",monospace';
+        c.textAlign='center'; c.textBaseline='middle';
+        c.fillText(String(m.mo||1), cx+Math.cos(mid)*midr, cy+Math.sin(mid)*midr);
+        hitAreas.push({m, cx:cx+Math.cos(mid)*midr, cy:cy+Math.sin(mid)*midr, wedge:true});
+      });
+    });
+    c.textAlign='left'; c.textBaseline='alphabetic';
+    c.fillStyle='#6d685e'; c.font='10px "Space Mono",monospace';
+    c.fillText('three years · twelve wedges each · arc colour = what that month was made of',14,h-12);
+  }
+
+  // ---------- view: catalog drawers ----------
+  function drawDrawers(){
+    const {c,w,h} = prep(cv); c.clearRect(0,0,w,h);
+    const cols = w<620?3:(w<980?4:6), rows=Math.ceil(months.length/cols);
+    const pad=16, gap=10, cw=(w-pad*2-gap*(cols-1))/cols, ch=(h-46-gap*(rows-1))/rows;
+    hitAreas=[];
+    months.forEach((m,i)=>{
+      const x=pad+(i%cols)*(cw+gap), y=16+Math.floor(i/cols)*(ch+gap);
+      const isSel=m===months[selected], isHov=m===hover;
+      c.fillStyle=isSel?'#e8ddbe':isHov?'#ebe5d8':'#ded8c9'; c.fillRect(x,y,cw,ch);
+      c.strokeStyle=isSel?'#a5812f':'rgba(27,26,24,.3)'; c.lineWidth=isSel?2:1; c.strokeRect(x,y,cw,ch);
+      c.fillStyle='#1b1a18'; c.font='700 10px "Space Mono",monospace';
+      c.fillText(m.label, x+8, y+16);
+      c.fillStyle='#6d685e'; c.font='9px "Space Mono",monospace';
+      c.fillText(fmt(m.total), x+cw-8-c.measureText(fmt(m.total)).width, y+16);
+      // stacked strips
+      let sy=y+24, avail=ch-30;
+      m.share.forEach((sh,k)=>{
+        const bh=Math.max(0.5, sh*avail);
+        c.fillStyle=CH[k][1]; c.fillRect(x+8,sy,cw-16,bh); sy+=bh;
+      });
+      hitAreas.push({m, x0:x,y0:y,x1:x+cw,y1:y+ch, box:true});
+    });
+    c.fillStyle='#6d685e'; c.font='10px "Space Mono",monospace';
+    c.fillText('one drawer per month · strip height = share of that channel',14,h-10);
+  }
+
+  function drawRuler(){
+    const {c,w,h} = prep(ruler); c.clearRect(0,0,w,h);
+    const d0=Math.max(0,L.meta.minDay), d1=L.meta.maxDay;
+    const xOf = d => 12+(d-d0)/(d1-d0)*(w-24);
+    const maxD = Math.max(...months.map(m=>m.total),1);
+    // year marks
+    for(let y=2023;y<=2026;y++){
+      const d=Math.round((Date.parse(y+'-01-01T00:00:00Z')-DAY0)/DAY);
+      if(d<d0||d>d1)continue;
+      const x=xOf(d);
+      c.strokeStyle='rgba(27,26,24,.22)'; c.beginPath(); c.moveTo(x,4); c.lineTo(x,h-10); c.stroke();
+      c.fillStyle='#6d685e'; c.font='700 10px "Space Mono",monospace'; c.fillText(String(y),x+4,13);
+    }
+    // daily artifact silhouette
+    const dayTot=new Float64Array(L.meta.days);
+    L.events.forEach(e=>{if(e[0]>=0&&e[0]<L.meta.days)dayTot[e[0]]++;});
+    L.chat.forEach(ch=>{if(ch.self)return;ch.pairs.forEach(([d,n])=>{if(d>=0&&d<L.meta.days)dayTot[d]+=n;});});
+    c.beginPath(); c.moveTo(xOf(d0),h-12);
+    for(let d=d0;d<=d1;d++) c.lineTo(xOf(d), h-12 - Math.sqrt(dayTot[d]/maxD)*(h-28));
+    c.lineTo(xOf(d1),h-12); c.closePath();
+    c.fillStyle='rgba(40,75,196,.18)'; c.fill();
+    c.strokeStyle='#284bc4'; c.lineWidth=1; c.stroke();
+    // selected month cursor
+    const m=months[selected], xc=xOf(clamp(m.d0+(m.d1-m.d0)/2,d0,d1));
+    c.strokeStyle='#a5812f'; c.lineWidth=2; c.beginPath(); c.moveTo(xc,2); c.lineTo(xc,h-8); c.stroke();
+    c.fillStyle='#a5812f'; c.fillRect(xc-4,h-10,8,8);
+    document.getElementById('ruler-label').textContent = m.label+' · '+fmt(m.total)+' artifacts';
+  }
+
+  // ---------- tray ----------
+  function renderTray(){
+    const m=months[selected];
+    const bars = Array.from(m.ch).map((v,k)=>`<div class="chbar"><span>${CH[k][0]}</span><div class="track"><i style="width:${m.total?(v/m.total*100).toFixed(1):0}%;background:${CH[k][1]}"></i></div><span class="v">${fmt(v)}</span></div>`).join('');
+    const beats = m.beats.slice(0,6).map(b=>`<li>${esc(b.label)}<small>${iso(b.d)} · ${esc(b.src||'')}</small></li>`).join('') || '<li style="color:var(--mute)">No curated beat in this month.</li>';
+    const writ = m.journal.slice(0,5).map(j=>`<li>${esc(j[1]||'Untitled entry')}<small>${iso(j[0])}${j[2]?' · '+esc(j[2]):''}${j[3]?' · '+fmt(j[3])+' chars':''}</small></li>`).join('') || '<li style="color:var(--mute)">No dated writing in this month.</li>';
+    const voice = m.voices.slice(-4).reverse().map(v=>`<li><em>${esc((v[3]||'').slice(0,180))}</em><small>${iso(v[0])} · ${Math.round(v[2]||0)}s${v[7]?' · '+esc(v[7]):''}${v[6]?` · <a href="${esc(v[6])}">play original</a>`:''}</small></li>`).join('') || '<li style="color:var(--mute)">No decoded voice lines in this month yet.</li>';
+    tray.innerHTML = `
+      <div><div class="k">Excavated month</div><h2>${esc(m.label)}</h2>
+      <div class="total">${fmt(m.total)} artifacts · ${iso(m.d0)} → ${iso(m.d1)}</div></div>
+      <div class="chbars">${bars}</div>
+      <div class="traygroup"><h3>Pin drops (${m.beats.length})</h3><ul>${beats}</ul></div>
+      <div class="traygroup"><h3>Writing (${m.journal.length})</h3><ul>${writ}</ul></div>
+      <div class="traygroup"><h3>Decoded voices (${m.voices.length})</h3><ul>${voice}</ul></div>
+      <a href="index.html">Open the full instrument →</a>`;
+  }
+
+  function render(){
+    if(view==='totem')drawTotem(); else if(view==='loom')drawLoom(); else drawDrawers();
+    drawRuler();
+  }
+  function pick(e){
+    const r=cv.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
+    const areas = view==='totem'?hitAreas.slice().reverse():hitAreas;
+    for(const a of areas){
+      if(a.poly){
+        let inside=false;
+        for(let i=0,j=a.poly.length-1;i<a.poly.length;j=i++){
+          const xi=a.poly[i][0],yi=a.poly[i][1],xj=a.poly[j][0],yj=a.poly[j][1];
+          if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi)) inside=!inside;
+        }
+        if(inside)return a.m;
+      } else if(a.box){ if(x>=a.x0&&x<=a.x1&&y>=a.y0&&y<=a.y1)return a.m; }
+      else if(a.wedge){ if(Math.hypot(x-a.cx,y-a.cy)<34)return a.m; }
+    }
+    return null;
+  }
+  function setHover(m,e){
+    if(hover===m && !m) return;
+    hover=m;
+    if(m){
+      const r=cv.getBoundingClientRect();
+      up.innerHTML=`<b>${esc(m.label)}</b><span>${fmt(m.total)} artifacts · ${m.ch[7]?fmt(m.ch[7])+' messages':''}</span>`;
+      up.style.left=clamp(e.clientX-r.left+14,6,r.width-235)+'px';
+      up.style.top=clamp(e.clientY-r.top-46,6,r.height-60)+'px';
+      up.classList.add('on');
+    } else up.classList.remove('on');
+    render();
+  }
+  wrap.addEventListener('pointerdown',e=>{dragging={x:e.clientX,y:e.clientY,start:azimuth,moved:false};});
+  window.addEventListener('pointerup',()=>{dragging=null;});
+  wrap.addEventListener('pointermove',e=>{
+    if(dragging){
+      const dx=e.clientX-dragging.x;
+      if(Math.abs(dx)>3)dragging.moved=true;
+      if(view==='totem'||view==='loom'){azimuth=dragging.start+dx*0.008;render();}
+      return;
+    }
+    setHover(pick(e),e);
+  });
+  wrap.addEventListener('pointerleave',()=>setHover(null,null));
+  wrap.addEventListener('click',e=>{
+    if(dragging&&dragging.moved)return;
+    const m=pick(e); if(m){selected=months.indexOf(m);renderTray();render();}
+  });
+  document.getElementById('viewbar').querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{
+    view=b.dataset.view;
+    document.getElementById('viewbar').querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    document.getElementById('stage-hint').textContent = view==='totem'?'drag to rotate · click a plate to excavate':view==='loom'?'click a wedge to excavate':'click a drawer to excavate';
+    render();
+  }));
+  const turnBtn=document.getElementById('turn');
+  turnBtn.addEventListener('click',()=>{
+    autoTurn=!autoTurn; turnBtn.setAttribute('aria-pressed',String(autoTurn));
+    if(autoTurn&&!REDUCED)(function spin(){if(!autoTurn)return;azimuth+=0.006;render();requestAnimationFrame(spin);})();
+  });
+  ruler.addEventListener('pointermove',e=>{
+    const r=ruler.getBoundingClientRect(), x=e.clientX-r.left;
+    const d0=Math.max(0,L.meta.minDay), d1=L.meta.maxDay;
+    const d=d0+clamp((x-12)/(r.width-24),0,1)*(d1-d0);
+    const idx=clamp(months.findIndex(m=>m.d1>=d)||months.length-1,0,months.length-1);
+    if(idx!==selected){selected=idx;renderTray();render();}
+  });
+  ruler.addEventListener('pointerdown',e=>ruler.dispatchEvent(new PointerEvent('pointermove',{clientX:e.clientX,clientY:e.clientY})));
+  window.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'){selected=clamp(selected+1,0,months.length-1);renderTray();render();}
+    if(e.key==='ArrowLeft'){selected=clamp(selected-1,0,months.length-1);renderTray();render();}
+  });
+  let rt; window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,120);});
+  renderTray(); render();
+})();
+</script>
+<nav style="position:fixed;z-index:99;right:12px;bottom:12px;display:flex;gap:12px;padding:7px 12px;background:#e4ded0;border:1px solid #1b1a18;font:700 10px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 2px 12px rgba(0,0,0,.25)"><a href="index.html">Kept</a><a href="atlas.html" style="color:#c8452d;border-bottom-color:#c8452d">Atlas</a><a href="voice-transcripts/control.html">Tape deck</a><a href="voice-transcripts/dossier.html">Bench report</a></nav>
+</body>
+</html>

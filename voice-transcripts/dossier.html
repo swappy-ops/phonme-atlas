@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Ear · local Hinglish transcription bench report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#0c1727; --sheet:#122238; --ink:#e9eef5; --mute:#8ba2bb;
+  --rule:#27405d; --copper:#d97c46; --signal:#efd85c; --dim:#162a43;
+  --serif:'Fraunces',Georgia,serif; --sans:'IBM Plex Sans',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{background:var(--blue);scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:400 15px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+::selection{background:var(--signal);color:var(--blue)}
+:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+a{color:var(--signal);text-decoration:none;border-bottom:1px solid rgba(239,216,92,.4)}
+a:hover{border-bottom-color:var(--signal)}
+code{font:400 12px/1.5 var(--mono);background:var(--sheet);padding:1px 5px;border:1px solid var(--rule);color:var(--ink)}
+.wrap{display:grid;grid-template-columns:220px minmax(0,1fr);max-width:1440px;margin:auto}
+nav{position:sticky;top:0;height:100vh;padding:34px 24px;border-right:1px solid var(--rule);display:flex;flex-direction:column;gap:18px}
+nav .mark{font:600 13px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--copper);border-bottom:1px solid var(--rule);padding-bottom:16px}
+nav a{color:var(--mute);border:0;font:400 12px var(--mono);display:block;padding:5px 0}
+nav a:hover{color:var(--signal)}
+nav .foot{margin-top:auto;font:400 10px/1.6 var(--mono);color:var(--mute)}
+main{padding:0 clamp(22px,5vw,72px)}
+section{padding:clamp(48px,7vh,92px) 0;border-bottom:1px solid var(--rule)}
+h1{font:400 clamp(3.4rem,9vw,8rem)/.92 var(--serif);letter-spacing:-.03em;margin:0 0 18px;max-width:12ch}
+h2{font:400 clamp(2rem,4vw,3.6rem)/1.02 var(--serif);letter-spacing:-.02em;margin:0 0 18px}
+h3{font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--copper);margin:0 0 8px}
+p{max-width:66ch;color:var(--mute)}
+p b,strong{color:var(--ink);font-weight:500}
+.lede{font-size:clamp(16px,1.5vw,19px);max-width:62ch;color:var(--ink)}
+.mast{padding-top:clamp(40px,7vh,80px)}
+.stamp{display:inline-block;border:1px solid var(--copper);color:var(--copper);font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;margin-bottom:24px}
+.readout{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,390px);gap:clamp(20px,4vw,56px);align-items:center;margin-top:34px}
+.bignum{font:600 clamp(5rem,13vw,12rem)/.82 var(--serif);letter-spacing:-.04em;color:var(--signal);font-variant-numeric:tabular-nums}
+.bignum small{font:400 15px var(--mono);color:var(--mute);letter-spacing:.06em;display:block;margin-top:12px}
+canvas#scope{display:block;width:100%;height:230px;background:var(--sheet);border:1px solid var(--rule)}
+.scopekey{display:flex;gap:18px;flex-wrap:wrap;font:400 10px var(--mono);color:var(--mute);margin-top:10px}
+.scopekey i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px}
+
+/* ruled spec table */
+table{width:100%;border-collapse:collapse;margin:22px 0}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--rule);vertical-align:top;font-size:13px}
+th{font:600 10px var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--mute);border-top:1px solid var(--rule)}
+td:first-child{font:500 12px var(--mono);color:var(--signal);white-space:nowrap}
+td b{color:var(--ink);font-weight:500}
+.ruled{background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,rgba(139,162,187,.08) 31px,rgba(139,162,187,.08) 32px);background-attachment:local}
+
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:clamp(20px,4vw,48px)}
+.note{border-left:2px solid var(--copper);padding:2px 0 2px 18px;margin:18px 0}
+.note .why{font:400 12px var(--mono);color:var(--copper);margin-bottom:6px}
+pre{background:var(--sheet);border:1px solid var(--rule);padding:16px 18px;overflow:auto;font:400 12px/1.7 var(--mono);color:var(--ink);margin:14px 0}
+pre .c{color:var(--mute)}
+.bench{display:grid;gap:14px;margin:24px 0}
+.bench .b{display:grid;grid-template-columns:150px 1fr 92px;gap:14px;align-items:center;font:400 12px var(--mono)}
+.bench .track{height:18px;background:var(--dim);border:1px solid var(--rule);position:relative}
+.bench .track i{display:block;height:100%;background:var(--copper)}
+.bench .b.win .track i{background:var(--signal)}
+.bench .b.win{color:var(--signal)}
+.bench .b .v{text-align:right;font-variant-numeric:tabular-nums}
+.cat{list-style:none;padding:0;margin:0}
+.cat li{border-top:1px solid var(--rule);padding:13px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:baseline}
+.cat li span{font:400 12px var(--mono);color:var(--mute)}
+.live{font:500 13px var(--mono);color:var(--signal);border:1px solid var(--signal);display:inline-block;padding:8px 12px;margin:12px 0}
+footer{padding:34px 0 60px;font:400 11px var(--mono);color:var(--mute)}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--rule);padding:20px}nav a{display:inline-block;margin-right:14px}.readout{grid-template-columns:1fr}.bench .b{grid-template-columns:110px 1fr 80px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}canvas#scope{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav aria-label="Report sections">
+  <div class="mark">The Ear<br>bench report<br>25 Dec 2026</div>
+  <a href="#verdict">Verdict</a>
+  <a href="#settings">Decoder settings</a>
+  <a href="#models">Models tested</a>
+  <a href="#rejects">What failed</a>
+  <a href="#fieldnotes">Field notes</a>
+  <a href="#run">Run it</a>
+  <div class="foot">RX 6600 · Vulkan0<br>10,430 notes · 75.95 h<br>No audio leaves the PC</div>
+</nav>
+
+<main>
+<header class="mast" id="verdict">
+  <div class="stamp">Local speech lab · measurement sheet</div>
+  <h1>The ear that learned Hinglish.</h1>
+  <p class="lede">Ten thousand WhatsApp voice notes, seventy-six hours of Indian speech, decoded on one AMD RX 6600 without a single byte leaving this room. The interesting part was not the model. It was discovering that <b>running fewer servers is almost twice as fast</b>.</p>
+  <div class="readout">
+    <div><div class="bignum">30.8<small>notes per minute · two Prime servers, measured on the same 40 clips</small></div></div>
+    <div>
+      <canvas id="scope"></canvas>
+      <div class="scopekey">
+        <span><i style="background:var(--signal)"></i>Prime dual · 30.8/min</span>
+        <span><i style="background:var(--copper)"></i>Prime quad · 17.4/min</span>
+        <span><i style="background:var(--mute)"></i>stock large-v3 · 2.7x realtime</span>
+      </div>
+    </div>
+  </div>
+  <div class="live" id="live">Connect <a href="http://127.0.0.1:8899/dossier.html" style="color:var(--blue);border:0">control.py</a> for the live counter</div>
+</header>
+
+<section id="settings">
+  <h2>Decoder settings that made it readable</h2>
+  <p>Every flag below was chosen against real notes, not guesses. Prime is fine-tuned on noisy Indian Hindi/English/Hinglish and emits Roman Latin directly, which removes the transliteration step and the need for a prompt.</p>
+  <table>
+    <thead><tr><th>Setting</th><th>Value</th><th>Why it is there</th></tr></thead>
+    <tbody>
+      <tr><td>-l hi</td><td><b>hindi</b> (forced)</td><td>Auto-detect misfires on 1–5 second Hinglish clips: Vietnamese, Telugu, Tagalog, Bengali.</td></tr>
+      <tr><td>temperature</td><td><b>0</b>, no fallback</td><td>Any sampling or temperature increment invents words in short clips.</td></tr>
+      <tr><td>initial prompt</td><td><b>none</b></td><td>A protest-specific prompt injected "lathi" and "Sansad" into unrelated daily chatter.</td></tr>
+      <tr><td>VAD</td><td><b>Silero v5.1.2</b></td><td>cuts silence, keeps the time map aligned; 0.25 s padding on clips under 10 s prevents clipped first words.</td></tr>
+      <tr><td>-p / -t</td><td><b>1 processor, 4 threads per server</b></td><td>Greedy decoding; <code>-p 4</code> reinitialises whisper state per request and collapsed speed to 0.3x.</td></tr>
+      <tr><td>servers</td><td><b>two</b> on 8812 / 8813</td><td>Four Vulkan contexts contend for the same 8 GB GPU; two saturate it cleanly.</td></tr>
+    </tbody>
+  </table>
+  <div class="bench">
+    <div class="b win"><span>Prime dual</span><div class="track"><i style="width:100%"></i></div><span class="v">30.8/min</span></div>
+    <div class="b"><span>Prime quad</span><div class="track"><i style="width:56%"></i></div><span class="v">17.4/min</span></div>
+    <div class="b"><span>Apex turbo</span><div class="track"><i style="width:34%"></i></div><span class="v">short clips loop</span></div>
+    <div class="b"><span>stock large-v3</span><div class="track"><i style="width:11%"></i></div><span class="v">~28 h total</span></div>
+  </div>
+  <div class="note"><div class="why">Long note</div>One 321-second protest recording decoded in 26.3 seconds on a single Prime server: <b>12.2x realtime</b>. Short notes dominate the corpus, so batch overhead, not raw compute, decides total wall time.</div>
+</section>
+
+<section id="models">
+  <h2>What is on the shelf</h2>
+  <table class="ruled">
+    <thead><tr><th>File</th><th>Bytes / origin</th><th>Behaviour on this corpus</th></tr></thead>
+    <tbody>
+      <tr><td>ggml-hindi2hinglish-prime.bin</td><td><b>1,177,039,883</b><br><a href="https://huggingface.co/curiophile/whisper-hindi2hinglish-ggml">curiophile GGML</a> of <a href="https://huggingface.co/OriserveAI/Whisper-Hindi2Hinglish">Oriserve Prime</a></td><td><b>Production.</b> Roman Hinglish natively, noisy speech holds together, wrong-language errors disappear.</td></tr>
+      <tr><td>ggml-silero-v5.1.2.bin</td><td><b>0.88 MB</b> · <a href="https://huggingface.co/ggml-org/silero-v5.1.2">ggml-org</a></td><td>VAD gating. CPU only, ~0.1–0.45 s per clip.</td></tr>
+      <tr><td>whisper-server.exe</td><td>SHA256 <code>105b03c5…cbdde</code><br><a href="https://github.com/fahrim/whisper-vulkan-win">fahrim/whisper-vulkan-win</a> <code>engine-vulkan-b5454-static</code></td><td>Vulkan0 backend on RX 6600, fp16, flash attention.</td></tr>
+      <tr><td>ggml-apex-hinglish-q8_0.bin</td><td><b>874,188,075</b> · <a href="https://github.com/Marquestra/Whisper-Hindi2Hinglish-Apex-GGML">Marquestra</a></td><td>Turbo architecture, quick, but repeats phrases on 1–3 s clips.</td></tr>
+      <tr><td>ggml-large-v3.bin</td><td><b>3,095,033,483</b> · q8_0 stock</td><td>Wrong language on short clips; Devanagari output needs transliteration.</td></tr>
+      <tr><td>ggml-large-v3-q5_0.bin<br>ggml-large-v3-turbo-q5_0.bin</td><td>1,081,140,203<br>574,041,195</td><td>Kept for comparison; not used in production.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="rejects">
+  <h2>Dead ends, with measurements</h2>
+  <div class="two">
+    <div class="note"><div class="why">Quad servers</div>Measured on the same 40 clips: <b>17.4 notes/min</b> versus 30.8 on dual. Each Vulkan context allocates ~1.58 GB of model + KV + compute buffers and fights for the same 8 GB bus.</div>
+    <div class="note"><div class="why">Short-clip batching</div>3.6x throughput, rejected. Silero VAD timestamp drift inside a batched file scrambled which sentence belonged to which note. Alignment matters more than speed here.</div>
+    <div class="note"><div class="why">Temperature / prompts</div>Stock large-v3 with temperature fallback hallucinated languages. A protest-specific initial prompt made everyday notes talk about the Sansad protest. Both removed.</div>
+    <div class="note"><div class="why">Audio "cleaning"</div><code>ffmpeg afftdn</code> has no <code>tnf</code> option, <code>apad</code> uses <code>pad_dur</code>, and aggressive denoising destroyed speech. Original opus files go straight in.</div>
+  </div>
+</section>
+
+<section id="fieldnotes">
+  <h2>Field notes from the search</h2>
+  <ul class="cat">
+    <li><a href="https://github.com/OriserveAI/Whisper-Hindi2Hinglish">OriserveAI/Whisper-Hindi2Hinglish</a><span>Apache-2.0 · the model family</span></li>
+    <li><a href="https://huggingface.co/curiophile/whisper-hindi2hinglish-ggml">curiophile/whisper-hindi2hinglish-ggml</a><span>GGML Prime weights</span></li>
+    <li><a href="https://github.com/Marquestra/Whisper-Hindi2Hinglish-Apex-GGML">Marquestra/Whisper-Hindi2Hinglish-Apex-GGML</a><span>turbo conversion</span></li>
+    <li><a href="https://github.com/x-INFiN1TY-x/hinglish-transcriber">x-INFiN1TY-x/hinglish-transcriber</a><span>offline Apex + VAD reference pipeline</span></li>
+    <li><a href="https://github.com/vaheedsk36/roman-indic-whisper">vaheedsk36/roman-indic-whisper</a><span>Roman-script transliteration proxy</span></li>
+    <li><a href="https://github.com/phonology024/babelscribe">phonology024/babelscribe</a><span>offline 99-language Vulkan STT</span></li>
+    <li><a href="https://github.com/ggml-org/whisper.cpp/pull/3744">ggml-org/whisper.cpp#3744</a><span>repetition-hallucination decoding proposal</span></li>
+    <li><a href="https://www.reddit.com/r/LocalLLaMA/">r/LocalLLaMA</a><span>"30 Days Testing Parakeet v3 vs Whisper", "Whisper.cpp accurate alignment" · via PullPush</span></li>
+  </ul>
+  <p style="margin-top:18px">Direct reddit.com and old.reddit.com return 403 from this machine; the PullPush archive provides the threads. Python console needs <code>PYTHONIOENCODING=utf-8</code> for Devanagari output.</p>
+  <p>Speaker attribution: <b>7,309 of 10,430 notes (70.1%)</b> join exactly to WhatsApp export lines carrying the filename and sender (Swappy 4,992, Nihari 2,317). <code>speaker_enrich.py</code> builds <code>speaker-map.json</code> and enriches the transcripts; the remaining 3,121 files used <code>&lt;Media omitted&gt;</code> and stay unattributed rather than guessed.</p>
+</section>
+
+<section id="run">
+  <h2>Reproduce the run</h2>
+  <p>Start two servers in separate shells from <code>D:\phonme\03-PROJECTS\voice-transcripts</code>:</p>
+  <pre><span class="c"># port 8812 (and an identical command with --port 8813)</span>
+& '.\bin\whisper-server.exe' --model '.\models\ggml-hindi2hinglish-prime.bin' `
+  --vad --vad-model '.\models\ggml-silero-v5.1.2.bin' `
+  -l hi -t 4 -p 1 --host 127.0.0.1 --port 8812
+
+python transcribe_parallel.py --ports 8812,8813 --order recent --out transcripts.jsonl</pre>
+  <p><code>transcripts.jsonl</code> is resumable by filename. Each line carries <code>date</code>, <code>file</code>, <code>name</code>, <code>seconds</code>, <code>text</code>, <code>language</code>, <code>confidence</code>, <code>repeat</code>, <code>model</code>. To refresh the website's searchable voice layer: <code>python ../life-timeline/build-voices.py</code>. For the live deck: <code>python control.py</code>, then <a href="http://127.0.0.1:8899/">http://127.0.0.1:8899/</a>.</p>
+</section>
+
+<footer>The Ear · generated from actual benchmark runs on this PC · 10,430 PTT/AUD notes, 1.02 GB, 75.95 h</footer>
+</main>
+</div>
+
+<script>
+(function(){
+  const c = document.getElementById('scope'), dpr = Math.min(devicePixelRatio||1,2);
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let t = 0;
+  function draw(){
+    const w = c.clientWidth, h = c.clientHeight;
+    c.width = w*dpr; c.height = h*dpr;
+    const x = c.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0);
+    x.clearRect(0,0,w,h);
+    x.strokeStyle = 'rgba(139,162,187,.12)'; x.lineWidth = 1;
+    for(let gy=20;gy<h;gy+=26){x.beginPath();x.moveTo(0,gy);x.lineTo(w,gy);x.stroke();}
+    const traces = [
+      {col:'#efd85c',amp:34,freq:.056,off:.0,spd:1.0},
+      {col:'#d97c46',amp:24,freq:.056,off:2.0,spd:.62},
+      {col:'#8ba2bb',amp:9,freq:.056,off:4.1,spd:.22}
+    ];
+    traces.forEach(tr=>{
+      x.beginPath(); x.strokeStyle = tr.col; x.lineWidth = 1.6;
+      for(let px=0;px<=w;px+=2){
+        const env = Math.sin(px/w*Math.PI);
+        const y = h/2 + Math.sin(px*tr.freq + t*tr.spd + tr.off)*tr.amp*env
+                      + Math.sin(px*tr.freq*2.7 - t*tr.spd*.7 + tr.off)*tr.amp*.22*env;
+        px?x.lineTo(px,y):x.moveTo(px,y);
+      }
+      x.stroke();
+    });
+    x.fillStyle='#8ba2bb'; x.font='10px "IBM Plex Mono",monospace';
+    x.fillText('signal: notes decoded per minute · measured 40-clip sample',12,18);
+  }
+  function loop(){ if(!REDUCED){t+=.035;draw();} requestAnimationFrame(loop); }
+  draw(); loop();
+  window.addEventListener('resize',draw);
+
+  if(location.hostname==='127.0.0.1'||location.hostname==='localhost') fetch('/api/state',{cache:'no-store'}).then(r=>r.json()).then(s=>{
+    const el = document.getElementById('live');
+    el.innerHTML = '<b>'+s.done.toLocaleString('en-US')+' of '+s.total.toLocaleString('en-US')+'</b> notes decoded · '+s.audioHours.toFixed(1)+' h audio · '+s.rate+' notes/min · ETA '+(s.etaMinutes!=null?s.etaMinutes+' min':'calculating');
+  }).catch(()=>{});
+})();
+</script>
+<nav style="position:fixed;z-index:99;right:12px;bottom:12px;display:flex;gap:12px;padding:7px 12px;background:#0c1727;border:1px solid #e9eef5;font:700 10px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 2px 12px rgba(0,0,0,.25)"><a href="../index.html">Kept</a><a href="../atlas.html">Atlas</a><a href="../voice-transcripts/control.html">Tape deck</a><a href="../voice-transcripts/dossier.html" style="color:#efd85c;border-bottom-color:#efd85c">Bench report</a></nav>
+</body>
+</html>
