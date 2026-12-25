@@ -28,7 +28,7 @@ Every visual value comes from `D:\phonme` files, chat timestamps, merged writing
 ## Published pages
 - `index.html` — Kept · a life in 38,469 artifacts (field, seismograph, hours, web, spans, writing, voices, lexicon, gaps)
 - `atlas.html` — Kept · the archive as an object (isometric month totem, loom, catalog drawers, excavation tray)
-- `voice-transcripts/control.html` — Tape deck (static preview here; live telemetry requires `python control.py` locally with `../voice-transcripts/transcripts.jsonl`)
+- `voice-transcripts/control.html` — Tape deck (static preview here; live telemetry requires `python control.py` locally with `transcripts.jsonl`)
 - `voice-transcripts/dossier.html` — The Ear · local Hinglish transcription bench report
 
-All voice search and playback on this published site reads the bundled `voices.js` (a growing subset of the 10,430 local notes). The original audio files stay on the local machine.
+All voice search on this published site reads the bundled `voices.js` (a growing subset of the 10,430 local notes). The original audio files stay on the local machine; audio playback controls appear only when opening `index.html` or `atlas.html` from disk.

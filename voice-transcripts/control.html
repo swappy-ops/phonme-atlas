@@ -183,9 +183,9 @@ footer a{color:var(--tape)}
   $('c1').textContent = "& 'D:\\phonme\\03-PROJECTS\\voice-transcripts\\bin\\whisper-server.exe' --model 'D:\\phonme\\03-PROJECTS\\voice-transcripts\\models\\ggml-hindi2hinglish-prime.bin' --vad --vad-model 'D:\\phonme\\03-PROJECTS\\voice-transcripts\\models\\ggml-silero-v5.1.2.bin' -l hi -t 4 -p 1 --host 127.0.0.1 --port 8812";
   $('c2').textContent = "python 'D:\\phonme\\03-PROJECTS\\voice-transcripts\\transcribe_parallel.py' --ports 8812,8813 --order recent --out 'D:\\phonme\\03-PROJECTS\\voice-transcripts\\transcripts.jsonl'";
 
-  let state = null, angle = 0, lastTick = performance.now(), searchTimer = null, speakerFilter = '';
-  async function api(path){
-    const r = await fetch(path, {cache:'no-store'});
+  let state = null, angle = 0, lastTick = performance.now(), searchTimer = null, speakerFilter = '', searchSeq = 0, reelKey = '';
+  async function api(path, method){
+    const r = await fetch(path, {method:method||'GET', cache:'no-store'});
     if(!r.ok) throw new Error(r.status);
     return r.json();
   }
@@ -200,7 +200,8 @@ footer a{color:var(--tape)}
   function drawReel(el, fill, speed){
     const dpr = Math.min(devicePixelRatio||1,2), w = el.clientWidth, h = el.clientHeight;
     if(!w) return;
-    el.width = w*dpr; el.height = h*dpr;
+    const bw = Math.round(w*dpr), bh = Math.round(h*dpr);
+    if(el.width!==bw || el.height!==bh){ el.width = bw; el.height = bh; }
     const c = el.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0);
     c.clearRect(0,0,w,h);
     const cx = w/2, cy = h/2, R = Math.min(w,h)*0.46;
@@ -249,8 +250,12 @@ footer a{color:var(--tape)}
     const dt = Math.min((now-lastTick)/1000,.1); lastTick = now;
     if(!REDUCED && state) angle += dt*(0.35+Math.min(state.rate,40)*0.05);
     if(state){
-      drawReel($('reel-in'), 1-state.pct/100, -1);
-      drawReel($('reel-out'), state.pct/100, 1);
+      const box = $('reel-in'), key = [angle.toFixed(4), state.pct, box.clientWidth, box.clientHeight].join('|');
+      if(key !== reelKey){
+        reelKey = key;
+        drawReel($('reel-in'), 1-state.pct/100, -1);
+        drawReel($('reel-out'), state.pct/100, 1);
+      }
     }
     requestAnimationFrame(frame);
   }
@@ -279,8 +284,8 @@ footer a{color:var(--tape)}
     drawTrace(s.dates);
   }
   function paintResults(rows,q){
-    $('rcount').textContent = fmt(rows.length)+' notes'+(q?' matching "'+q+'"':' · newest first')+' · showing up to 60';
-    $('results').innerHTML = rows.filter(r=>!speakerFilter || (r.speaker||'Unattributed')===speakerFilter).map(r=>`<div class="row" data-name="${esc(r.name)}"><div class="d">${esc(r.date)}<br>${Math.round(r.seconds||0)}s</div><div class="t">${hl(r.text||'[no speech]',q)}</div><button class="play" data-name="${esc(r.name)}">play</button><div class="m">${esc(r.speaker||'Unattributed')} · ${esc(r.name)}</div></div>`).join('') || '<div class="count">no matching transcripts yet</div>';
+    $('rcount').textContent = fmt(rows.length)+' notes'+(q?' matching "'+q+'"':' · newest first')+(speakerFilter?' · '+speakerFilter:'')+' · showing up to 60';
+    $('results').innerHTML = rows.map(r=>`<div class="row" data-name="${esc(r.name)}"><div class="d">${esc(r.date)}<br>${Math.round(r.seconds||0)}s</div><div class="t">${hl(r.text||'[no speech]',q)}</div><button class="play" data-name="${esc(r.name)}">play</button><div class="m">${esc(r.speaker||'Unattributed')} · ${esc(r.name)}</div></div>`).join('') || '<div class="count">no matching transcripts yet</div>';
     $('results').querySelectorAll('button.play').forEach(b=>b.addEventListener('click',()=>{
       const a = $('audio');
       a.src = '/audio/'+encodeURIComponent(b.dataset.name);
@@ -304,8 +309,9 @@ footer a{color:var(--tape)}
   }
   async function search(){
     if(location.hostname!=='127.0.0.1'&&location.hostname!=='localhost')return;
-    const q = $('q').value.trim();
-    try{ const r = await api('/api/search?q='+encodeURIComponent(q)+'&limit=60'); paintResults(r.rows,q); }
+    const seq = ++searchSeq, q = $('q').value.trim();
+    const speaker = speakerFilter ? '&speaker='+encodeURIComponent(speakerFilter) : '';
+    try{ const r = await api('/api/search?q='+encodeURIComponent(q)+'&limit=60'+speaker); if(seq===searchSeq) paintResults(r.rows,q); }
     catch(_){}
   }
   document.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{
@@ -317,7 +323,7 @@ footer a{color:var(--tape)}
   $('clear').addEventListener('click',()=>{$('q').value='';search();});
   $('sync').addEventListener('click',async()=>{
     $('sync-msg').textContent = 'running build-voices.py…';
-    try{ const r = await api('/api/sync'); $('sync-msg').textContent = r.out || (r.ok?'synced':'failed'); }
+    try{ const r = await api('/api/sync','POST'); $('sync-msg').textContent = r.out || (r.ok?'synced':'failed'); }
     catch(e){ $('sync-msg').textContent = 'sync failed: '+e; }
   });
   document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{

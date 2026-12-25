@@ -184,7 +184,8 @@ footer code{font:400 11px var(--mono);background:var(--paper2);padding:2px 5px}
   const up = document.getElementById('up'), tray = document.getElementById('tray');
   const ruler = document.getElementById('ruler');
   let view = 'totem', azimuth = 0.78, tilt = 0.62, selected = months.length-1, hover = null;
-  let autoTurn = false, dragging = null, hitAreas = [];
+  let autoTurn = false, dragging = null, suppressClick = false, hitAreas = [];
+  const LOCAL_FILES = location.protocol === 'file:';
   function prep(el){
     const r = el.getBoundingClientRect(), dpr = Math.min(devicePixelRatio||1,2);
     el.width = Math.round(r.width*dpr); el.height = Math.round(r.height*dpr);
@@ -355,7 +356,7 @@ footer code{font:400 11px var(--mono);background:var(--paper2);padding:2px 5px}
     const bars = Array.from(m.ch).map((v,k)=>`<div class="chbar"><span>${CH[k][0]}</span><div class="track"><i style="width:${m.total?(v/m.total*100).toFixed(1):0}%;background:${CH[k][1]}"></i></div><span class="v">${fmt(v)}</span></div>`).join('');
     const beats = m.beats.slice(0,6).map(b=>`<li>${esc(b.label)}<small>${iso(b.d)} · ${esc(b.src||'')}</small></li>`).join('') || '<li style="color:var(--mute)">No curated beat in this month.</li>';
     const writ = m.journal.slice(0,5).map(j=>`<li>${esc(j[1]||'Untitled entry')}<small>${iso(j[0])}${j[2]?' · '+esc(j[2]):''}${j[3]?' · '+fmt(j[3])+' chars':''}</small></li>`).join('') || '<li style="color:var(--mute)">No dated writing in this month.</li>';
-    const voice = m.voices.slice(-4).reverse().map(v=>`<li><em>${esc((v[3]||'').slice(0,180))}</em><small>${iso(v[0])} · ${Math.round(v[2]||0)}s${v[7]?' · '+esc(v[7]):''}${v[6]?` · <a href="${esc(v[6])}">play original</a>`:''}</small></li>`).join('') || '<li style="color:var(--mute)">No decoded voice lines in this month yet.</li>';
+    const voice = m.voices.slice(-4).reverse().map(v=>`<li><em>${esc((v[3]||'').slice(0,180))}</em><small>${iso(v[0])} · ${Math.round(v[2]||0)}s${v[7]?' · '+esc(v[7]):''}${LOCAL_FILES&&v[6]?` · <a href="${esc(v[6])}">play original</a>`:''}</small></li>`).join('') || '<li style="color:var(--mute)">No decoded voice lines in this month yet.</li>';
     tray.innerHTML = `
       <div><div class="k">Excavated month</div><h2>${esc(m.label)}</h2>
       <div class="total">${fmt(m.total)} artifacts · ${iso(m.d0)} → ${iso(m.d1)}</div></div>
@@ -398,12 +399,12 @@ footer code{font:400 11px var(--mono);background:var(--paper2);padding:2px 5px}
     } else up.classList.remove('on');
     render();
   }
-  wrap.addEventListener('pointerdown',e=>{dragging={x:e.clientX,y:e.clientY,start:azimuth,moved:false};});
+  wrap.addEventListener('pointerdown',e=>{dragging={x:e.clientX,y:e.clientY,start:azimuth,moved:false};suppressClick=false;});
   window.addEventListener('pointerup',()=>{dragging=null;});
   wrap.addEventListener('pointermove',e=>{
     if(dragging){
       const dx=e.clientX-dragging.x;
-      if(Math.abs(dx)>3)dragging.moved=true;
+      if(Math.abs(dx)>3){dragging.moved=true;suppressClick=true;}
       if(view==='totem'||view==='loom'){azimuth=dragging.start+dx*0.008;render();}
       return;
     }
@@ -411,7 +412,7 @@ footer code{font:400 11px var(--mono);background:var(--paper2);padding:2px 5px}
   });
   wrap.addEventListener('pointerleave',()=>setHover(null,null));
   wrap.addEventListener('click',e=>{
-    if(dragging&&dragging.moved)return;
+    if(suppressClick){suppressClick=false;return;}
     const m=pick(e); if(m){selected=months.indexOf(m);renderTray();render();}
   });
   document.getElementById('viewbar').querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{

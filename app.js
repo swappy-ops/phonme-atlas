@@ -703,6 +703,9 @@
   const voiceReset = document.getElementById('voices-reset');
   const voiceResults = document.getElementById('voices-results');
   const voiceSummary = document.getElementById('voice-summary');
+  const LOCAL_FILES = location.protocol === 'file:';
+  const audioNote = document.getElementById('voice-audio-note');
+  if (audioNote) audioNote.hidden = LOCAL_FILES;
   function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
   function hl(s, q) {
     const e = esc(s);
@@ -724,7 +727,7 @@
     voiceSummary.innerHTML = `${fmt(voiceMatches.length)} of ${fmt(V.length)} transcribed notes · ${durLabel}` + (q ? ` · matching "${esc(q)}"` : '') + (voiceMatches.length > 100 ? ' · showing latest 100' : '');
     voiceResults.innerHTML = shown.map(v => {
       const src = v[6] || '';
-      return `<div class="vrow" data-d="${v[0]}"><div class="vmeta"><b>${iso(v[0])}</b>${Math.round(v[2] || 0)}s${v[7] ? '<br>' + esc(v[7]) : ''}<br>${esc(v[4] || '')}<br>${esc((v[5] || '').replace('ggml-', ''))}</div><div class="vtext">${hl(v[3] || '[no speech]', q)}</div><div class="vfile"><span>${esc(v[1])}</span>${src ? `<button class="vplay" data-src="${esc(src)}">play audio</button>` : ''}</div></div>`;
+      return `<div class="vrow" data-d="${v[0]}"><div class="vmeta"><b>${iso(v[0])}</b>${Math.round(v[2] || 0)}s${v[7] ? '<br>' + esc(v[7]) : ''}<br>${esc(v[4] || '')}<br>${esc((v[5] || '').replace('ggml-', ''))}</div><div class="vtext">${hl(v[3] || '[no speech]', q)}</div><div class="vfile"><span>${esc(v[1])}</span>${LOCAL_FILES && src ? `<button class="vplay" data-src="${esc(src)}">play audio</button>` : ''}</div></div>`;
     }).join('') || '<div class="mono" style="padding:20px 4px">no matches</div>';
     voiceResults.querySelectorAll('.vrow').forEach(el => el.addEventListener('pointerenter', () => setHover(+el.dataset.d, 'voices')));
     voiceResults.querySelectorAll('.vplay').forEach(btn => btn.addEventListener('click', () => {
@@ -755,7 +758,7 @@
     'there here what which who whom whose when where why how').split(/\s+/));
 
   let lexNodes = [], lexEdges = [], lexFilter = 'all', lexSpin = false, lexAngle = 0;
-  let hoverWord = null, dragLex = null;
+  let hoverWord = null, dragLex = null, lexSuppressClick = false;
   const lexYearColor = d => {
     const s = iso(d), y = Number(s.slice(0, 4)), mo = Number(s.slice(5, 7));
     if (y < 2025) return C.doc;
@@ -876,7 +879,7 @@
     lexWrap.addEventListener('pointermove', e => {
       if (dragLex) {
         const dx = e.clientX - dragLex.x;
-        if (Math.abs(dx) > 3) { dragLex.moved = true; lexAngle += dx * 0.006; drawLexicon(); }
+        if (Math.abs(dx) > 3) { dragLex.moved = true; lexSuppressClick = true; lexAngle += dx * 0.006; drawLexicon(); }
         return;
       }
       stopPlay();
@@ -893,11 +896,11 @@
         } else { lexTip.classList.remove('on'); setHover(null, 'leave'); }
       }
     });
-    lexWrap.addEventListener('pointerdown', e => { dragLex = { x: e.clientX, moved: false }; });
+    lexWrap.addEventListener('pointerdown', e => { dragLex = { x: e.clientX, moved: false }; lexSuppressClick = false; });
     window.addEventListener('pointerup', () => { dragLex = null; });
     lexWrap.addEventListener('pointerleave', () => { hoverWord = null; lexTip.classList.remove('on'); drawLexicon(); setHover(null, 'leave'); });
     lexWrap.addEventListener('click', e => {
-      if (dragLex && dragLex.moved) return;
+      if (lexSuppressClick) { lexSuppressClick = false; return; }
       const hit = lexHit(e);
       if (hit.node && voiceSearch) {
         voiceSearch.value = hit.node.word; renderVoices();

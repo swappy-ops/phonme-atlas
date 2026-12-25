@@ -215,7 +215,7 @@ python transcribe_parallel.py --ports 8812,8813 --order recent --out transcripts
     x.fillStyle='#8ba2bb'; x.font='10px "IBM Plex Mono",monospace';
     x.fillText('signal: notes decoded per minute · measured 40-clip sample',12,18);
   }
-  function loop(){ if(!REDUCED){t+=.035;draw();} requestAnimationFrame(loop); }
+  function loop(){ if(!REDUCED){t+=.035;draw();requestAnimationFrame(loop);} }
   draw(); loop();
   window.addEventListener('resize',draw);
 

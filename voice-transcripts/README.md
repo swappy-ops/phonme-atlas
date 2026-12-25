@@ -1,6 +1,6 @@
 # Local voice transcription · RX 6600 Vulkan
 
-All 10,430 WhatsApp PTT/AUD voice notes (75.95 h audio, 1.02 GB) are decoded locally. Nothing leaves this PC.
+The 10,430 WhatsApp PTT/AUD voice notes (75.95 h audio, 1.02 GB) are being decoded locally, one resumable batch at a time. Nothing leaves this PC.
 
 ## Stack
 - `bin/whisper-server.exe` from `fahrim/whisper-vulkan-win` release `engine-vulkan-b5454-static` (SHA256 `105b03c51d38583b333c7f116c5c12e8ce72c443f3a614204425f617e9ecbdde`), Vulkan0 on AMD Radeon RX 6600.

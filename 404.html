@@ -298,6 +298,7 @@ footer code{font-family:var(--mono);font-size:11px;color:var(--bone);background:
   </div>
   <div class="voices-wrap" id="voices-wrap"><canvas id="voices"></canvas></div>
   <div class="voice-summary" id="voice-summary">—</div>
+  <div class="voice-summary" id="voice-audio-note" hidden>Static preview: transcript search works here; original audio playback needs the local copy (open <code>index.html</code> from disk).</div>
   <div class="voice-results" id="voices-results"></div>
 </section>
 
@@ -344,5 +345,6 @@ footer code{font-family:var(--mono);font-size:11px;color:var(--bone);background:
 <script src="data.js"></script>
 <script src="voices.js"></script>
 <script src="app.js"></script>
+<nav style="position:fixed;z-index:99;right:12px;bottom:12px;display:flex;gap:12px;padding:7px 12px;background:#07090F;border:1px solid #E8E4D8;font:700 10px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 2px 12px rgba(0,0,0,.25)"><a href="index.html" style="color:#C77DFF;border-bottom-color:#C77DFF">Kept</a><a href="atlas.html">Atlas</a><a href="voice-transcripts/control.html">Tape deck</a><a href="voice-transcripts/dossier.html">Bench report</a></nav>
 </body>
 </html>
